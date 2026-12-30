@@ -10,7 +10,7 @@ const ST = [["X1", 0], ["X2", 40], ["X3", 80], ["X4", 120], ["X5", 260], ["X6", 
 const TR = {};
 
 // ---------- tokoh: satu objek per orang, dipakai di semua shot supaya tidak pernah berubah ----------
-const KAMU = { cloth: '#2f9f8f', pant: '#4a5578', skin: '#d99a6c', hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'A', bx: 'kaosBola', shoe: '#2b2140', hr: 'payung', R: 'pegangEs', L: 'down' };
+const KAMU = { cloth: '#2f9f8f', pant: '#4a5578', skin: '#d99a6c', hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'A', bx: 'jaketRaka', shoe: '#2b2140', hr: 'payung', R: 'pegangEs', L: 'down' };
 const PAKDE = { cloth: '#e0912f', pant: '#4a4460', skin: '#c98a5e', hat: 'cap', cap: '#2f8f86', apron: '#f4efe2', shoe: '#2b2140' };
 const SARUNG = { cloth: '#f7f4ea', pant: '#c98a5e', skin: '#c98a5e', hat: 'bald', bx: 'singlet', mid: 'sarung', stache: '#e8e4da', shoe: '#7a4a2c' };
 const OJOL = { cloth: '#14ad38', pant: '#2b2f45', skin: '#d99a6c', hat: 'none', h1: 'helm', hb: 'hbO', bx: 'ojolBx', shoe: '#2b2140' };
