@@ -6,7 +6,7 @@ import { jalan, kota, kendaraan, perabotJalan, latarDepan } from './world-sets.j
 export { muatTekstur };
 export function bangun(scene) {
   const A = alat(scene);
-  jalan(A); kota(A); kendaraan(A); perabotJalan(A); latarDepan(A);
+  jalan(A, { zebra: 12, aspal: '#9ea2ab', paving: '#dcd6cb' }); kota(A); kendaraan(A); perabotJalan(A); latarDepan(A);
   properti(A); hujan(A);
   return A.selesai();
 }

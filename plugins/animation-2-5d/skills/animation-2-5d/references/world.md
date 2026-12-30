@@ -11,8 +11,8 @@ Dipanggil dari `bangun()` di `web/world.js`:
 
 | Set | Isi |
 |---|---|
-| `jalan(A)` | jalan raya memanjang z (x -10,2..-3,2), trotoar kanan x -3..5,4, trotoar kiri x -13,2..-10,4. `{ lubang: true }` menyisakan lubang di (0, 0) |
-| `kota(A)` | ruko dua sisi (muka toko kanan x 5,4, kiri x -13,2), ujung jalan, gedung, gunung, pohon, tiang listrik, pot |
+| `jalan(A, o)` | jalan raya memanjang z (x -10,2..-3,2), trotoar kanan x -3..5,4, trotoar kiri x -13,2..-10,4. `{ lubang: true }` menyisakan lubang di (0, 0). `{ zebra: true \| z, aspal: '#...', paving: '#...' }` menambah zebra cross dan mengatur warna jalan/trotoar |
+| `kota(A, o)` | bangunan campuran dua sisi (kafe modern bata/kayu, toko komersial panel, ruko lokal baru; muka kanan x 5,4, kiri x -13,2), ujung jalan, gedung skyline, gunung (`gunung: false` untuk menyembunyikan), pohon, tiang listrik, lampu jalan, pot. Bisa dioverride lewat `o.cat` dan `o.toko` |
 | `lubangGalian(A)` | lubang 3,8 x 3 m sedalam 1,7 m, gundukan, pipa |
 | `alatProyek(A)` | kerucut, penghalang, rambu, pita, ekskavator, pipa, gorong-gorong, sekop, lampu kerja |
 | `kendaraan(A)` | motor, mobil, bus, van, angkot, antrean |

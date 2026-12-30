@@ -64,6 +64,9 @@ const KAMU = { cloth: '#8a5cf0', pant: '#d99a6c', skin: '#d99a6c', hat: 'none', 
 | `h1` depan, `hb` belakang, `h0` di balik kepala, `f0` di muka | nama perlengkapan kepala. Helm: `helm`/`hbO`, `helmM`/`hbM`, `helmA`/`hbA`, `helmB`/`hbB`, `helmP`/`hbP`. Peci: `peci`/`peci` |
 | `rb`, `hair` | gaya rambut A-R (tabel di atas, pakai `h1: 'rambut', hb: 'rambutB'`) dan warnanya |
 | `bx` | gambar di badan (motif, seragam). `mid` = celana, sarung, sandal |
+| `topStyle`, `bottomStyle`, `footwear` | gaya baju modular: `topStyle` (`tee`, `shirt`, `hoodie`, `jacket`, `polo`, `vest`), `bottomStyle` (`pants`, `shorts`, `sarung`, `skirt`), `footwear` (`shoes`, `sandals`, `boots`). Bisa dipakai bersama atau sebagai pengganti `bx`/`mid` |
+| `pattern`, `strap`, `accent` | motif baju (`stripes`, `dots`, `kawung`, `plaid`, `leaf`), `strap: true` (tali selempang), dan `accent` (warna aksen/syal/tali) |
+| `towel`, `accessories` | `towel` (warna handuk di pundak), `accessories` larik berisi `'scarf'`, `'idCard'`, dan/atau `'necklace'` |
 | `hr`, `hl` | benda di tangan kanan / kiri (kanan = sisi kanan layar kalau tampak depan) |
 | `apron`, `coat`, `tie`, `specs: 1`, `beard`, `stache`, `belly: 120` | celemek, jas, dasi, kacamata, janggut, kumis (warna), perut buncit |
 | `kuping: 0` | tanpa telinga manusia (hewan, robot) |
