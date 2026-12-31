@@ -1,8 +1,21 @@
 # Kamera dan gerak: resep yang sudah terbukti
 
-Isi: [Tempo](#tempo) · [Alat waktu](#alat-waktu) · [Resep kamera](#resep-kamera) · [Resep tokoh](#resep-tokoh) · [Kerumunan](#kerumunan) · [Kendaraan](#kendaraan) · [Waktu berlalu](#waktu-berlalu) · [Pola tiga puluh shot](#pola-shot-yang-bisa-ditiru)
+Isi: [Tempo](#tempo) · [Kamera mengikuti tema](#kamera-mengikuti-tema) · [Alat waktu](#alat-waktu) · [Resep kamera](#resep-kamera) · [Resep tokoh](#resep-tokoh) · [Kerumunan](#kerumunan) · [Kendaraan](#kendaraan) · [Waktu berlalu](#waktu-berlalu) · [Pola tiga puluh shot](#pola-shot-yang-bisa-ditiru)
 
 Semua contoh memakai `s` = detik film. Lihat bentuk utuhnya di `web/story.js` templat (berkomentar) dan `assets/examples/excavation/story.js` (35 shot). Potongan di film contoh itu lebih rapat daripada aturan tempo di bawah: tiru cara menulis kodenya, bukan jumlah shotnya.
+
+## Kamera mengikuti tema
+Jangan memakai pola `TR`, `hand`, dan *crash zoom* yang sama untuk semua film. Sebelum menulis `story.js`, cocokkan setelan kamera dengan tema/nada ceritanya:
+
+| Tema / nada | `hand` (goyangan) | `TR` (transisi antar-shot) | `fov`, `roll`, dan fokus | Gerak kamera (`K`) |
+|---|---|---|---|---|
+| **Komedi / satir sehari-hari** | `0.7–1` di shot biasa, `0` sesaat di jeda punchline | Potongan langsung di mayoritas shot; `'W'`/`'Z'` hanya di 3–5 momen kejutan | `fov` 38–44, `roll` 1–3° saat reaktif | *Crash zoom* (`'halus'` -> `'snap'` + `kick`) hanya di kata kunci lucu |
+| **Horor / misteri / tegang** | `0` (terkunci seperti pengintai/CCTV) atau `0.25`; `1.5–2` hanya saat panik | Hindari `'W'`; pakai potongan langsung, atau `'Z'` pelan | `fov` 48–58 di ruang sempit/bawah, `roll` 3–6°, *rack focus* (`bl: 1`) | Merayap pelan (`'lin'` atau `'in'`) ke arah ancaman, atau terkunci diam |
+| **Aksi / panik / kejar-kejaran** | `1.2–1.8` | `'W'` dan `'Z'` lebih sering dengan arah bergantian | `fov` 42–52, `roll` 2–6°, `shake: kick(...)` saat benturan | Mengikuti kecepatan tokoh/kendaraan, menyalip atau mundur cepat |
+| **Haru / drama / sinematik** | `0` (tripod) atau `0.2–0.4` | Tanpa `'W'`/`'Z'` (potongan langsung yang tenang) | `fov` 32–38, `ap` `0.002–0.0035` (latar lembut) | Gerak panjang dan halus (`'io'` / `'out'`), naik/mundur pelan |
+| **Edukasi / dokumenter / explainer** | `0–0.3` (stabil agar jelas dibaca) | Tanpa `TR` atau maksimal 1–2 `'Z'` halus | `fov` 38–42, *rack focus* saat pindah ke benda | Geser halus antar sudut (lebar -> dekat benda -> pembicara) |
+
+Jangan menyalin `TR` dan `hand` dari `template/story.js` begitu saja: templat itu padat agar semua teknik muat dalam 9 detik, bukan setelan baku untuk semua tema.
 
 ## Tempo
 - Satu kalimat, satu gambar, minimal 2 detik. Film 60 detik = 24-30 shot, 45 detik = 18-22. Momen lucu yang perlu dibaca 2,5-3,5 detik.
