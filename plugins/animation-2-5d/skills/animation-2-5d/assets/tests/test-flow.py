@@ -46,7 +46,7 @@ Q=T/'film2'; r=subprocess.run([sys.executable,str(S/'scripts/start.py'),str(Q),'
 tolak('naskah templat ditolak','script.txt masih isi templat','lanjut')
 k,t=jalan(sys.executable,'tools/storyboard.py'); cek('storyboard.py terkunci sebelum naskah dan suara',k!=0 and 'belum lolos' in t,t)
 tulis('script.txt','Satu dua tiga. (jeda) Empat lima.'); tolak('tanpa suara ditolak','BERHENTI menunggu suaranya','lanjut')
-tulis('web/story.js',(D/'fixed-story.js').read_text(encoding='utf-8').replace('kaosBola','jaketUji')); jalan('node','tools/build.mjs'); F=json.loads((P/'film.json').read_text()); dur=F['total']/30; bunyi('voice.mp3',dur)
+tulis('web/story.js',(D/'fixed-story.js').read_text(encoding='utf-8').replace('jaketRaka','jaketUji')); jalan('node','tools/build.mjs'); F=json.loads((P/'film.json').read_text()); dur=F['total']/30; bunyi('voice.mp3',dur)
 W=[{'w':w,'s':i*dur/5,'e':(i+1)*dur/5} for i,w in enumerate('Satu dua tiga. Empat lima.'.split())]
 tulis('timing.json',{'dur':dur,'frame':F['total'],'kata':W[:3]}); tolak('timing.json yang tidak cocok ditolak','tidak cocok','lanjut')
 tulis('timing.json',{'dur':dur,'frame':F['total'],'kata':W}); lolos('naskah lolos','"Naskah dan suara" lolos','lanjut')

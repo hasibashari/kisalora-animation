@@ -9,4 +9,4 @@ export const PROFIL = { nama: 'Raka', prompt: '', sifat: 'Selalu siap sedia.', c
 HOOK.jaketRaka = (p, x, o) => { if (o.back) return; p.poly(rrect(x - 66, 650, x - 26, 696, 8), mul(o.cloth, [0.76, 0.76, 0.84]), 6); p.poly(rrect(x + 26, 650, x + 66, 696, 8), mul(o.cloth, [0.76, 0.76, 0.84]), 6); };
 
 /** Tokohnya. Dipakai di semua shot dengan { ...UTAMA, expr: 'kepo' } */
-export const UTAMA = { cloth: '#2563eb', pant: '#1e3a5f', skin: '#e5a77b', hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'D', hair: '#1e2433', bx: 'jaketRaka', topStyle: 'jacket', bottomStyle: 'pants', footwear: 'boots', shoe: '#2c2220', accent: '#f59e0b', accessories: ['scarf'] };
+export const UTAMA = { cloth: '#2563eb', pant: '#1e3a5f', skin: '#e5a77b', hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'D', hair: '#1e2433', bx: 'jaketRaka', topStyle: 'jacket', bottomStyle: 'pants', footwear: 'boots', shoe: '#2c2220', accent: '#f59e0b', scarfColor: '#ea580c', accessories: ['scarf'] };

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="id">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,8 +17,13 @@
       --accent-2: #5b8cff;
       --danger: #ff5d6c;
     }
-    * { box-sizing: border-box; }
-    html, body {
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
       margin: 0;
       height: 100%;
       background: var(--bg);
@@ -25,6 +31,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       font-size: 14px;
     }
+
     .app {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -33,11 +40,16 @@
       height: 100vh;
       overflow: hidden;
     }
-    header, main, footer {
+
+    header,
+    main,
+    footer {
       min-width: 0;
       max-width: 100%;
     }
-    header, footer {
+
+    header,
+    footer {
       background: var(--panel);
       border-color: var(--border);
       padding: 10px 14px;
@@ -46,9 +58,26 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    header { border-bottom: 1px solid var(--border); justify-content: space-between; }
-    footer { border-top: 1px solid var(--border); flex-direction: column; align-items: stretch; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+
     .badge {
       font-size: 11px;
       padding: 2px 7px;
@@ -57,8 +86,16 @@
       color: var(--muted);
       border: 1px solid var(--border);
     }
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    button, select {
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    select {
       background: #232636;
       color: var(--text);
       border: 1px solid var(--border);
@@ -67,10 +104,34 @@
       font: inherit;
       cursor: pointer;
     }
-    button:hover, select:hover { border-color: #4a5170; }
-    button.primary { background: var(--accent); color: #14101c; border-color: var(--accent); font-weight: 700; }
-    button.active { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
-    label.chk { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); cursor: pointer; user-select: none; }
+
+    button:hover,
+    select:hover {
+      border-color: #4a5170;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #14101c;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.active {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #fff;
+    }
+
+    label.chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
     main {
       position: relative;
       container-type: size;
@@ -81,6 +142,7 @@
       padding: 12px;
       background: radial-gradient(circle at center, #181a24 0%, #0b0c10 100%);
     }
+
     .stage {
       position: relative;
       height: min(calc(100cqh - 24px), calc((100cqw - 24px) * 16 / 9));
@@ -92,6 +154,7 @@
       overflow: hidden;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
     }
+
     .stage canvas {
       position: absolute;
       inset: 0;
@@ -99,6 +162,7 @@
       height: 100%;
       display: block;
     }
+
     #overlay {
       position: absolute;
       inset: 0;
@@ -112,8 +176,15 @@
       gap: 8px;
       z-index: 10;
     }
-    #overlay.hidden { display: none; }
-    #overlay.error { color: var(--danger); }
+
+    #overlay.hidden {
+      display: none;
+    }
+
+    #overlay.error {
+      color: var(--danger);
+    }
+
     #overlay code {
       background: #232636;
       color: var(--text);
@@ -121,14 +192,57 @@
       border-radius: 4px;
       font-size: 12px;
     }
-    .timeline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
-    .timeline input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); cursor: pointer; }
-    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); white-space: nowrap; }
-    .shots { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
-    .shots button { padding: 3px 8px; font-size: 12px; white-space: nowrap; }
-    .shots .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; flex-shrink: 0; }
+
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .timeline input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .shots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .shots button {
+      padding: 3px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .shots .sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
+
 <body>
   <div class="app">
     <header>
@@ -141,13 +255,20 @@
           <option value="excavation">Contoh: Galian (57 dtk)</option>
           <option value="template">Templat: Payung (9 dtk)</option>
         </select>
+        <select id="tokoh" title="Pilih tokoh utama untuk Templat: Payung">
+          <option value="template">Tokoh: Raka (Templat)</option>
+          <option value="human">Tokoh: Rara (Manusia)</option>
+          <option value="animal">Tokoh: Pak Belang (Hewan)</option>
+          <option value="robot">Tokoh: Loket 3 (Robot)</option>
+        </select>
         <select id="res" title="Resolusi pratinjau">
           <option value="xs">Cepat (270×480)</option>
           <option value="lo">Sedang (540×960)</option>
           <option value="full">Penuh (1080×1920)</option>
         </select>
         <label class="chk"><input type="checkbox" id="togTajam" checked> Tanpa blur gerak</label>
-        <label class="chk" id="audioWrap" style="display:none"><input type="checkbox" id="togAudio" checked> Suara</label>
+        <label class="chk" id="audioWrap" style="display:none"><input type="checkbox" id="togAudio" checked>
+          Suara</label>
         <button id="btnSnap" title="Simpan frame saat ini sebagai JPG">Simpan JPG</button>
       </div>
     </header>
@@ -206,6 +327,22 @@
         location.href = u.toString();
       });
 
+      const TOKOH_MAP = {
+        template: 'template/main-character.js',
+        human: 'characters/human.js',
+        animal: 'characters/animal.js',
+        robot: 'characters/robot.js',
+      };
+      const tokoh = TOKOH_MAP[params.get('tokoh')] ? params.get('tokoh') : 'template';
+      const tokohEl = document.getElementById('tokoh');
+      tokohEl.value = tokoh;
+      tokohEl.addEventListener('change', () => {
+        const u = new URL(location.href);
+        u.searchParams.set('contoh', 'template');
+        u.searchParams.set('tokoh', tokohEl.value);
+        location.href = u.toString();
+      });
+
       const resEl = document.getElementById('res');
       resEl.value = location.hash.includes('xs') ? 'xs' : location.hash.includes('lo') ? 'lo' : 'full';
       resEl.addEventListener('change', () => {
@@ -238,7 +375,7 @@
       try {
         setStatus('<div>Merakit pustaka tokoh (<code>toon.js</code>)…</div>');
         const libParts = await Promise.all(LIBS.map((n) => fetchText(`${SKILL}/library/${n}`)));
-        const mainChar = contoh === 'template' ? await fetchText(`${SRC}/main-character.js`, true) : '';
+        const mainChar = contoh === 'template' ? await fetchText(`${SKILL}/${TOKOH_MAP[tokoh]}`, true) : '';
         const castJs = await fetchText(`${SRC}/cast.js`, true);
         const toonUrl = toBlobUrl(rewriteImports(libParts.join('') + '\n' + mainChar + '\n' + castJs));
 
@@ -298,7 +435,7 @@
             audio.preload = 'auto';
             audioWrap.style.display = 'inline-flex';
           }
-        } catch {}
+        } catch { }
 
         let frame = 0;
         let playing = false;
@@ -358,7 +495,7 @@
             if (togLoop.checked) {
               lastClock = now;
               baseFrame = 0;
-              if (audio && togAudio.checked) { audio.currentTime = 0; audio.play().catch(() => {}); }
+              if (audio && togAudio.checked) { audio.currentTime = 0; audio.play().catch(() => { }); }
               render(0);
             } else {
               render(TOTAL - 1);
@@ -379,7 +516,7 @@
           baseFrame = frame;
           if (audio && togAudio.checked) {
             audio.currentTime = frame / 30;
-            audio.play().catch(() => {});
+            audio.play().catch(() => { });
           }
           rafId = requestAnimationFrame(tick);
         };
@@ -411,7 +548,7 @@
           if (!audio) return;
           if (playing && togAudio.checked) {
             audio.currentTime = Math.max(0, frame) / 30;
-            audio.play().catch(() => {});
+            audio.play().catch(() => { });
           } else {
             audio.pause();
           }
@@ -433,4 +570,5 @@
     })();
   </script>
 </body>
+
 </html>

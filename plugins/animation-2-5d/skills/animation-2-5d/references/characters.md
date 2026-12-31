@@ -66,7 +66,7 @@ const KAMU = { cloth: '#8a5cf0', pant: '#d99a6c', skin: '#d99a6c', hat: 'none', 
 | `bx` | gambar di badan (motif, seragam). `mid` = celana, sarung, sandal |
 | `topStyle`, `bottomStyle`, `footwear` | gaya baju modular: `topStyle` (`tee`, `shirt`, `hoodie`, `jacket`, `polo`, `vest`), `bottomStyle` (`pants`, `shorts`, `sarung`, `skirt`), `footwear` (`shoes`, `sandals`, `boots`). Bisa dipakai bersama atau sebagai pengganti `bx`/`mid` |
 | `pattern`, `strap`, `accent` | motif baju (`stripes`, `dots`, `kawung`, `plaid`, `leaf`), `strap: true` (tali selempang), dan `accent` (warna aksen/syal/tali) |
-| `towel`, `accessories` | `towel` (warna handuk di pundak), `accessories` larik berisi `'scarf'`, `'idCard'`, dan/atau `'necklace'` |
+| `towel`, `accessories` | `towel` (warna handuk di pundak), `accessories` larik berisi `'scarf'`, `'idCard'`, dan/atau `'necklace'`. `scarfColor` = warna syal kalau beda dari `accent`. Menunjuk: `hr: 'tunjukT'` (ke samping) atau `'tunjukK'` (ke atas) |
 | `hr`, `hl` | benda di tangan kanan / kiri (kanan = sisi kanan layar kalau tampak depan) |
 | `apron`, `coat`, `tie`, `specs: 1`, `beard`, `stache`, `belly: 120` | celemek, jas, dasi, kacamata, janggut, kumis (warna), perut buncit |
 | `kuping: 0` | tanpa telinga manusia (hewan, robot) |
@@ -93,7 +93,7 @@ Jalan pintas: `Bk(KAMU)` belakang dengan tangan mengunci, `Dp(KAMU)` depan denga
 Kanvas 1000 x 1000. Tengah badan x = 500, telapak y = 975, bahu y ±566, pusat kepala y ±414 dengan jari-jari 118, 1 unit = 2,25 mm.
 ```js
 HOOK.payung   = (p, x, y, s, o) => {...};   // di tangan: (x, y) titik tangan, s = -1 kiri / 1 kanan
-HOOK.kaosBola = (p, x, o) => {...};         // di badan (bx) atau kaki (mid). o.back = tampak belakang
+HOOK.jaketRaka = (p, x, o) => {...};        // di badan (bx) atau kaki (mid). o.back = tampak belakang
 HOOK.topiX    = (p, x, hc, o) => {...};     // di kepala: hc = y pusat kepala
 FACE.jumawa   = { eye: ['lid', 'lid'], brow: [-7, -9], mouth: 'smirk' };
 Object.assign(MP, { dagu: [92, 30, -8, -70, 1] });     // pose: siku dan tangan dari bahu, x menjauh dari badan, y ke bawah

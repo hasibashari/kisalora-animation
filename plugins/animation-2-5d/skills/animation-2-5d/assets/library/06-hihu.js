@@ -10,8 +10,8 @@ Object.assign(HOOK, {
   rompi: (p, x, o) => { p.poly([[x - 66, 470], [x - 26, 470], [x - 30, 800], [x - 130, 800], [x - 130, 640], [x - 90, 560]], "#ff8a2e", 8); p.poly([[x + 66, 470], [x + 26, 470], [x + 30, 800], [x + 130, 800], [x + 130, 640], [x + 90, 560]], "#ff8a2e", 8); for (const y of [620, 700]) for (const s of [-1, 1]) p.poly([[x + s * 32, y], [x + s * 130, y], [x + s * 130, y + 24], [x + s * 32, y + 24]], "#fff27a", 5); },
   sandalJ: (p, x, o) => { for (const s of [-1, 1]) { const u = x + s * 50, v = 975; p.poly([...ellPts(u, v - 14, 40, 22, 180, 360), [u + 40, v - 8], [u - 40, v - 8]], o.skin || "#d99a6c", 8); p.poly(rrect(u - 46, v - 12, u + 46, v + 2, 7), "#fff6e6", 8); p.stroke([[u - 30, v - 14], [u, v - 38], [u + 30, v - 14]], 15); p.stroke([[u - 30, v - 14], [u, v - 38], [u + 30, v - 14]], 8, "#2fa35a"); } },
   roskam: (p, x, y, s) => { p.poly(rrect(x - 84, y + 24, x + 84, y + 46, 6), "#c9d3e6", 10); p.stroke([[x - 34, y + 26], [x - 34, y + 2], [x + 34, y + 2], [x + 34, y + 26]], 20); p.stroke([[x - 34, y + 2], [x + 34, y + 2]], 9, "#b5763f"); },
-  tunjukK: (p, x, y, s) => { p.stroke([[x, y], [x + s * 4, y - 46]], 26); p.stroke([[x, y], [x + s * 4, y - 45]], 11, "#d99a6c"); },
-  tunjukT: (p, x, y, s) => { p.stroke([[x, y], [x + s * 42, y + 18]], 25); p.stroke([[x, y], [x + s * 41, y + 17]], 10, "#d99a6c"); },
+  tunjukK: (p, x, y, s, o = {}) => { p.stroke([[x, y], [x + s * 4, y - 46]], 26); p.stroke([[x, y], [x + s * 4, y - 45]], 11, o.glove || o.skin || "#d99a6c"); },
+  tunjukT: (p, x, y, s, o = {}) => { p.stroke([[x, y], [x + s * 42, y + 18]], 25); p.stroke([[x, y], [x + s * 41, y + 17]], 10, o.glove || o.skin || "#d99a6c"); },
   /** air mata mancur */
   mancur: (p, x, hc) => { for (const s of [-1, 1]) for (const [w, c] of [[44, INK], [28, "#8fdcff"], [9, "#e8fbff"]]) p.stroke(curve([x + s * 34, hc + 26], [x + s * 170, hc - 120], [x + s * 262, hc + 130], 18), w, c); },
   semenM: (p, x, hc) => { for (const [a, b, r, q] of [[-74, 40, 26, 14], [66, 74, 22, 12], [88, -10, 14, 18]]) p.ell(x + a, hc + b, r, q, "#c9c8d2", 6); },
