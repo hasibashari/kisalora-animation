@@ -1,0 +1,5 @@
+plugins/animation-2-5d/skills/animation-2-5d/assets/web/lib/three.module.js
+__pycache__/
+node_modules/
+**/*.md
+**/*.txt

@@ -63,10 +63,10 @@ python3 tools/flow.py lanjut
 ```
 Kepala dan bajunya digambar sendiri; yang diambil dari pustaka ditolak. Buka lembarnya, cocokkan dengan permintaannya, kirim, lalu **tunggu persetujuan**.
 
-## Tahap 2. Naskah dan suara
+## Tahap 2. Naskah, suara, dan waktu
 Baca `references/script-voice.md` (kalau skill `naskah-kisalora` terpasang, tulis naskahnya dengan skill itu). Beri dua versi naskah yang siap disalin, perkiraan detiknya, mana yang kamu sarankan, dan setelan suaranya. Setelah satu dipilih, beri petunjuk membuat suaranya (ada di berkas yang sama), lalu berhenti sampai berkas suaranya datang.
 
-## Tahap 3. Waktu
+Setelah berkas suaranya datang, cocokkan waktunya:
 ```bash
 cp /lokasi/suara.mp3 voice.mp3     # nama harus voice.mp3 (atau voice.m4a / voice.wav)
 # tulis naskah persis yang dibacakan ke script.txt, lalu:
@@ -76,22 +76,22 @@ node tools/build.mjs && node tools/render.mjs --cek 30,140,250    # templat haru
 ```
 Kalau `setup.py` melaporkan Chrome tetap tidak ada, kirim ZIP proyeknya (`tools/pack.py --proyek`) dan minta pengguna menjalankan `node tools/render.mjs --cek 30,140,250` di laptopnya, lalu mengirim isi folder `check` ke chat.
 
-## Tahap 4. Storyboard, lalu berhenti
+## Tahap 3. Storyboard, lalu berhenti
 Baca `references/storyboard.md`, `style.md`, `characters.md`, `engine.md`, `world.md`, dan `hd-3d.md`. Pelajari `web/story.js` templat (berkomentar), lalu `assets/examples/excavation/story.js` untuk melihat film yang sudah jadi. Tempo mengikuti `references/camera-motion.md`: satu gambar minimal 2 detik, 24-30 shot untuk 60 detik.
 
 Tokoh utamanya diambil dari `main-character.js`: `import { UTAMA } from './toon.js'`. Tulis adegannya di `web/story.js`, lokasinya di `web/world.js`, benda dan baju baru di `cast.js`, isi `board.json`, lalu:
 ```bash
 node tools/build.mjs && python3 tools/storyboard.py       # output/storyboard/*.jpg + pdf
-python3 tools/qc.py --cepat                                # pose, tabrakan, low poly. Temuan "diam" boleh ditunda ke tahap 5, sisanya harus bersih
+python3 tools/qc.py --cepat                                # pose, tabrakan, low poly. Temuan "diam" boleh ditunda ke tahap 4, sisanya harus bersih
 ```
 Kirim lembar pemeran dan storyboard. **Tunggu persetujuan.** Beri tahu pengguna bahwa ia cukup menulis "lanjut", atau menyebut nomor panel dan apa yang terasa salah. Mengubah cerita di tahap ini murah; setelah dianimasikan mahal.
 
-## Tahap 5. Animasi
+## Tahap 4. Animasi
 Baca `references/camera-motion.md`. Lengkapi setiap adegan: ancang-ancang, aksi, kelewatan, reda; akting seluruh badan yang terbaca tanpa suara; jeda setelah punchline; kamera yang beralasan; transisi `TR`; gerak kecil di latar. Orang yang memegang, menyender, menunjuk, berjalan masuk, atau tampil dekat memakai orang bersendi `rig()` (`references/characters.md`). Kerjakan per 5-8 shot: `build.mjs`, `qc.py --cepat`, `render.mjs --cek a-b --langkah 3 --tajam`, `sheet.py`, lihat, perbaiki.
 
 Kalau filmnya cocok berputar, buat shot penutup yang menyambung ke shot pertama (`loop`).
 
-## Tahap 6. Suara dan subtitle
+## Tahap 5. Musik, efek, dan subtitle
 Baca `references/audio.md` dan bagian subtitle di `text-thumbnail.md`.
 ```bash
 python3 audio.py && python3 tools/mix.py            # final.wav: musik -6 dB dan efek -6 dB terhadap VO
@@ -99,7 +99,7 @@ python3 tools/subs.py --draf                        # draf dari timing.json (hap
 python3 tools/subs.py                               # setelah kata kunci diberi *bintang*
 ```
 
-## Tahap 7. Cek, thumbnail, dan video
+## Tahap 6. Cek mutu dan thumbnail
 Pemilik film tidak perlu menunggu pratinjau. Yang dicek adalah gambar diam, frame demi frame, lalu langsung versi akhirnya 30 fps:
 ```bash
 python3 tools/qc.py                # periksa semua frame, buat check/qc/lihat-*.jpg dan check/review.md
@@ -110,6 +110,8 @@ Sisanya ada di daftar `references/checks.md`. Lalu buat thumbnail:
 ```bash
 node tools/render.mjs --adegan THUMB --ukuran penuh && python3 tools/thumb.py
 ```
+
+## Tahap 7. Video akhir
 Videonya bergantung pada tempat kerja yang disebut `setup.py`:
 
 **Komputer pengguna.** Render langsung di sana, tidak perlu ZIP: sesudah QC lolos, `node tools/render.mjs`. Pratinjau (`--pratinjau`) hanya kalau diminta. Sebutkan lokasi berkas MP4-nya.

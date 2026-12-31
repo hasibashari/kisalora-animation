@@ -7,11 +7,21 @@ export const lerp3 = (dari, ke, u) => dari.map((v, i) => lerp(v, ke[i], u));
 export const ramp = (x, mulai, selesai) => clamp((x - mulai) / (selesai - mulai));
 export const M = {
   /** pelan, cepat, pelan: geser kamera dan jalan */
-  smooth(x) { const u = clamp(x); return u * u * u * (u * (u * 6 - 15) + 10); },
+  smooth(x) {
+    const u = clamp(x);
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  },
   /** melesat lalu mendarat pelan: sentakan */
-  easeOut(x) { return 1 - (1 - clamp(x)) ** 3; },
+  easeOut(x) {
+    return 1 - (1 - clamp(x)) ** 3;
+  },
   /** berat di awal: jatuh, ancang-ancang */
-  easeIn(x) { return clamp(x) ** 3; },
+  easeIn(x) {
+    return clamp(x) ** 3;
+  },
   /** melewati sasaran lalu kembali; k = seberapa jauh lewatnya */
-  back(x, k = 1.7) { const sisa = clamp(x) - 1; return sisa * sisa * ((k + 1) * sisa + k) + 1; },
+  back(x, k = 1.7) {
+    const sisa = clamp(x) - 1;
+    return sisa * sisa * ((k + 1) * sisa + k) + 1;
+  },
 };

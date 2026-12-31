@@ -1,574 +1,635 @@
 <!doctype html>
 <html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/plugins/animation-2-5d/skills/animation-2-5d/assets/web/" />
+    <title>Pratinjau Skill Animasi 2.5D</title>
+    <style>
+      :root {
+        --bg: #0f1016;
+        --panel: #191b24;
+        --border: #2b2f40;
+        --text: #eef0f6;
+        --muted: #98a0b8;
+        --accent: #ffd92e;
+        --accent-2: #5b8cff;
+        --danger: #ff5d6c;
+      }
 
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <base href="/plugins/animation-2-5d/skills/animation-2-5d/assets/web/">
-  <title>Pratinjau Skill Animasi 2.5D</title>
-  <style>
-    :root {
-      --bg: #0f1016;
-      --panel: #191b24;
-      --border: #2b2f40;
-      --text: #eef0f6;
-      --muted: #98a0b8;
-      --accent: #ffd92e;
-      --accent-2: #5b8cff;
-      --danger: #ff5d6c;
-    }
+      * {
+        box-sizing: border-box;
+      }
 
-    * {
-      box-sizing: border-box;
-    }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        font-size: 14px;
+      }
 
-    html,
-    body {
-      margin: 0;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      font-size: 14px;
-    }
+      .app {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+      }
 
-    .app {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-    }
+      header,
+      main,
+      footer {
+        min-width: 0;
+        max-width: 100%;
+      }
 
-    header,
-    main,
-    footer {
-      min-width: 0;
-      max-width: 100%;
-    }
+      header,
+      footer {
+        background: var(--panel);
+        border-color: var(--border);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
 
-    header,
-    footer {
-      background: var(--panel);
-      border-color: var(--border);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+      header {
+        border-bottom: 1px solid var(--border);
+        justify-content: space-between;
+      }
 
-    header {
-      border-bottom: 1px solid var(--border);
-      justify-content: space-between;
-    }
+      footer {
+        border-top: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
 
-    footer {
-      border-top: 1px solid var(--border);
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-    }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-    }
+      .badge {
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #252838;
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
 
-    .badge {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #252838;
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
 
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+      button,
+      select {
+        background: #232636;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
 
-    button,
-    select {
-      background: #232636;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font: inherit;
-      cursor: pointer;
-    }
+      button:hover,
+      select:hover {
+        border-color: #4a5170;
+      }
 
-    button:hover,
-    select:hover {
-      border-color: #4a5170;
-    }
+      button.primary {
+        background: var(--accent);
+        color: #14101c;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
 
-    button.primary {
-      background: var(--accent);
-      color: #14101c;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
+      button.active {
+        background: var(--accent-2);
+        border-color: var(--accent-2);
+        color: #fff;
+      }
 
-    button.active {
-      background: var(--accent-2);
-      border-color: var(--accent-2);
-      color: #fff;
-    }
+      label.chk {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
 
-    label.chk {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-    }
+      main {
+        position: relative;
+        container-type: size;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 12px;
+        background: radial-gradient(circle at center, #181a24 0%, #0b0c10 100%);
+      }
 
-    main {
-      position: relative;
-      container-type: size;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 12px;
-      background: radial-gradient(circle at center, #181a24 0%, #0b0c10 100%);
-    }
+      .stage {
+        position: relative;
+        height: min(calc(100cqh - 24px), calc((100cqw - 24px) * 16 / 9));
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 9 / 16;
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+      }
 
-    .stage {
-      position: relative;
-      height: min(calc(100cqh - 24px), calc((100cqw - 24px) * 16 / 9));
-      max-width: 100%;
-      max-height: 100%;
-      aspect-ratio: 9 / 16;
-      background: #000;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
-    }
+      .stage canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
 
-    .stage canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+      #overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+        background: rgba(15, 16, 22, 0.92);
+        gap: 8px;
+        z-index: 10;
+      }
 
-    #overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      background: rgba(15, 16, 22, 0.92);
-      gap: 8px;
-      z-index: 10;
-    }
+      #overlay.hidden {
+        display: none;
+      }
 
-    #overlay.hidden {
-      display: none;
-    }
+      #overlay.error {
+        color: var(--danger);
+      }
 
-    #overlay.error {
-      color: var(--danger);
-    }
+      #overlay code {
+        background: #232636;
+        color: var(--text);
+        padding: 3px 7px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
 
-    #overlay code {
-      background: #232636;
-      color: var(--text);
-      padding: 3px 7px;
-      border-radius: 4px;
-      font-size: 12px;
-    }
+      .timeline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
 
-    .timeline {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
+      .timeline input[type='range'] {
+        flex: 1;
+        min-width: 120px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
 
-    .timeline input[type="range"] {
-      flex: 1;
-      min-width: 120px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+      .mono {
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
 
-    .mono {
-      font-variant-numeric: tabular-nums;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
+      .shots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: thin;
+      }
 
-    .shots {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      max-width: 100%;
-      min-width: 0;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: thin;
-    }
+      .shots button {
+        padding: 3px 8px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
 
-    .shots button {
-      padding: 3px 8px;
-      font-size: 12px;
-      white-space: nowrap;
-    }
+      .shots .sep {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+        margin: 0 2px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
 
-    .shots .sep {
-      width: 1px;
-      height: 18px;
-      background: var(--border);
-      margin: 0 2px;
-      flex-shrink: 0;
-    }
-  </style>
-</head>
-
-<body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <span id="judul">Pratinjau Skill 2.5D</span>
-        <span class="badge" id="info">-</span>
-      </div>
-      <div class="controls">
-        <select id="contoh" title="Pilih film contoh dari skill">
-          <option value="excavation">Contoh: Galian (57 dtk)</option>
-          <option value="template">Templat: Payung (9 dtk)</option>
-        </select>
-        <select id="tokoh" title="Pilih tokoh utama untuk Templat: Payung">
-          <option value="template">Tokoh: Raka (Templat)</option>
-          <option value="human">Tokoh: Rara (Manusia)</option>
-          <option value="animal">Tokoh: Pak Belang (Hewan)</option>
-          <option value="robot">Tokoh: Loket 3 (Robot)</option>
-        </select>
-        <select id="res" title="Resolusi pratinjau">
-          <option value="xs">Cepat (270×480)</option>
-          <option value="lo">Sedang (540×960)</option>
-          <option value="full">Penuh (1080×1920)</option>
-        </select>
-        <label class="chk"><input type="checkbox" id="togTajam" checked> Tanpa blur gerak</label>
-        <label class="chk" id="audioWrap" style="display:none"><input type="checkbox" id="togAudio" checked>
-          Suara</label>
-        <button id="btnSnap" title="Simpan frame saat ini sebagai JPG">Simpan JPG</button>
-      </div>
-    </header>
-
-    <main>
-      <div class="stage">
-        <canvas id="c" width="1080" height="1920"></canvas>
-        <div id="overlay">
-          <div>Menyiapkan pustaka &amp; mesin…</div>
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <span id="judul">Pratinjau Skill 2.5D</span>
+          <span class="badge" id="info">-</span>
         </div>
-      </div>
-    </main>
+        <div class="controls">
+          <select id="contoh" title="Pilih film contoh dari skill">
+            <option value="excavation">Contoh: Galian (57 dtk)</option>
+            <option value="template">Templat: Payung (9 dtk)</option>
+          </select>
+          <select id="tokoh" title="Pilih tokoh utama untuk Templat: Payung">
+            <option value="template">Tokoh: Raka (Templat)</option>
+            <option value="human">Tokoh: Rara (Manusia)</option>
+            <option value="animal">Tokoh: Pak Belang (Hewan)</option>
+            <option value="robot">Tokoh: Loket 3 (Robot)</option>
+          </select>
+          <select id="res" title="Resolusi pratinjau">
+            <option value="xs">Cepat (270×480)</option>
+            <option value="lo">Sedang (540×960)</option>
+            <option value="full">Penuh (1080×1920)</option>
+          </select>
+          <label class="chk"
+            ><input type="checkbox" id="togTajam" checked /> Tanpa blur gerak</label
+          >
+          <label class="chk" id="audioWrap" style="display: none"
+            ><input type="checkbox" id="togAudio" checked /> Suara</label
+          >
+          <button id="btnSnap" title="Simpan frame saat ini sebagai JPG">Simpan JPG</button>
+        </div>
+      </header>
 
-    <footer>
-      <div class="timeline">
-        <button id="btnPlay" class="primary">Putar</button>
-        <button id="btnPrev" title="Mundur 1 frame (←)">-1</button>
-        <button id="btnNext" title="Maju 1 frame (→)">+1</button>
-        <input type="range" id="scrubber" min="0" max="0" value="0">
-        <span class="mono" id="timecode">0 / 0 (0.00 dtk)</span>
-        <label class="chk"><input type="checkbox" id="togLoop" checked> Ulang</label>
-      </div>
-      <div class="shots" id="shots"></div>
-    </footer>
-  </div>
+      <main>
+        <div class="stage">
+          <canvas id="c" width="1080" height="1920"></canvas>
+          <div id="overlay">
+            <div>Menyiapkan pustaka &amp; mesin…</div>
+          </div>
+        </div>
+      </main>
 
-  <script>
-    (async () => {
-      const overlay = document.getElementById('overlay');
-      const setStatus = (msg, isErr = false) => {
-        overlay.classList.toggle('error', isErr);
-        overlay.innerHTML = msg;
-      };
+      <footer>
+        <div class="timeline">
+          <button id="btnPlay" class="primary">Putar</button>
+          <button id="btnPrev" title="Mundur 1 frame (←)">-1</button>
+          <button id="btnNext" title="Maju 1 frame (→)">+1</button>
+          <input type="range" id="scrubber" min="0" max="0" value="0" />
+          <span class="mono" id="timecode">0 / 0 (0.00 dtk)</span>
+          <label class="chk"><input type="checkbox" id="togLoop" checked /> Ulang</label>
+        </div>
+        <div class="shots" id="shots"></div>
+      </footer>
+    </div>
 
-      if (location.protocol === 'file:') {
-        setStatus(
-          '<div><b>Tidak bisa dibuka langsung sebagai file://</b></div>' +
-          '<div>Jalankan dari root repo: <code>python3 -m http.server 8000</code></div>' +
-          '<div>Lalu buka <code>http://localhost:8000/preview.html</code></div>',
-          true
-        );
-        return;
-      }
+    <script>
+      (async () => {
+        const overlay = document.getElementById('overlay');
+        const setStatus = (msg, isErr = false) => {
+          overlay.classList.toggle('error', isErr);
+          overlay.innerHTML = msg;
+        };
 
-      if (!location.hash) {
-        location.replace(location.pathname + location.search + '#xs');
-      }
-
-      const params = new URLSearchParams(location.search);
-      const contoh = params.get('contoh') === 'template' ? 'template' : 'excavation';
-      const contohEl = document.getElementById('contoh');
-      contohEl.value = contoh;
-      contohEl.addEventListener('change', () => {
-        const u = new URL(location.href);
-        u.searchParams.set('contoh', contohEl.value);
-        location.href = u.toString();
-      });
-
-      const TOKOH_MAP = {
-        template: 'template/main-character.js',
-        human: 'characters/human.js',
-        animal: 'characters/animal.js',
-        robot: 'characters/robot.js',
-      };
-      const tokoh = TOKOH_MAP[params.get('tokoh')] ? params.get('tokoh') : 'template';
-      const tokohEl = document.getElementById('tokoh');
-      tokohEl.value = tokoh;
-      tokohEl.addEventListener('change', () => {
-        const u = new URL(location.href);
-        u.searchParams.set('contoh', 'template');
-        u.searchParams.set('tokoh', tokohEl.value);
-        location.href = u.toString();
-      });
-
-      const resEl = document.getElementById('res');
-      resEl.value = location.hash.includes('xs') ? 'xs' : location.hash.includes('lo') ? 'lo' : 'full';
-      resEl.addEventListener('change', () => {
-        location.hash = resEl.value;
-        location.reload();
-      });
-
-      const SKILL = '/plugins/animation-2-5d/skills/animation-2-5d/assets';
-      const WEB = `${location.origin}${SKILL}/web`;
-      const SRC = contoh === 'template' ? `${SKILL}/template` : `${SKILL}/examples/${contoh}`;
-      const LIBS = [
-        '01-base.js', '02-office.js', '03-people.js', '04-cat.js',
-        '05-bird.js', '06-hihu.js', '07-excavation.js', '08-hair.js',
-        '09-catalog.js', '10-hair-hats.js', '11-rig.js'
-      ];
-
-      const fetchText = async (url, optional = false) => {
-        const r = await fetch(url);
-        if (!r.ok) {
-          if (optional) return '';
-          throw new Error(`HTTP ${r.status} saat memuat ${url}`);
+        if (location.protocol === 'file:') {
+          setStatus(
+            '<div><b>Tidak bisa dibuka langsung sebagai file://</b></div>' +
+              '<div>Jalankan dari root repo: <code>python3 -m http.server 8000</code></div>' +
+              '<div>Lalu buka <code>http://localhost:8000/preview.html</code></div>',
+            true
+          );
+          return;
         }
-        return r.text();
-      };
 
-      const toBlobUrl = (code) => URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+        if (!location.hash) {
+          location.replace(location.pathname + location.search + '#xs');
+        }
 
-      const rewriteImports = (code) => code.replace(/from\s+(['"])\.\//g, `from $1${WEB}/`);
-
-      try {
-        setStatus('<div>Merakit pustaka tokoh (<code>toon.js</code>)…</div>');
-        const libParts = await Promise.all(LIBS.map((n) => fetchText(`${SKILL}/library/${n}`)));
-        const mainChar = contoh === 'template' ? await fetchText(`${SKILL}/${TOKOH_MAP[tokoh]}`, true) : '';
-        const castJs = await fetchText(`${SRC}/cast.js`, true);
-        const toonUrl = toBlobUrl(rewriteImports(libParts.join('') + '\n' + mainChar + '\n' + castJs));
-
-        setStatus(`<div>Memuat adegan (${contoh})…</div>`);
-        const [storyCode, worldCode] = await Promise.all([
-          fetchText(`${SRC}/story.js`).then(rewriteImports),
-          fetchText(`${SRC}/world.js`).then(rewriteImports),
-        ]);
-        const storyUrl = toBlobUrl(storyCode);
-        const worldUrl = toBlobUrl(worldCode);
-
-        const im = document.createElement('script');
-        im.type = 'importmap';
-        im.textContent = JSON.stringify({
-          imports: {
-            [`${WEB}/toon.js`]: toonUrl,
-            [`${WEB}/story.js`]: storyUrl,
-            [`${WEB}/world.js`]: worldUrl,
-          }
+        const params = new URLSearchParams(location.search);
+        const contoh = params.get('contoh') === 'template' ? 'template' : 'excavation';
+        const contohEl = document.getElementById('contoh');
+        contohEl.value = contoh;
+        contohEl.addEventListener('change', () => {
+          const u = new URL(location.href);
+          u.searchParams.set('contoh', contohEl.value);
+          location.href = u.toString();
         });
-        document.head.appendChild(im);
 
-        setStatus('<div>Memuat mesin 3D, font &amp; tekstur…</div>');
-        const [{ SHOTS }] = await Promise.all([
-          import(`${WEB}/story.js`),
-          import(`${WEB}/main.js`),
-        ]);
+        const TOKOH_MAP = {
+          template: 'template/main-character.js',
+          human: 'characters/human.js',
+          animal: 'characters/animal.js',
+          robot: 'characters/robot.js',
+        };
+        const tokoh = TOKOH_MAP[params.get('tokoh')] ? params.get('tokoh') : 'template';
+        const tokohEl = document.getElementById('tokoh');
+        tokohEl.value = tokoh;
+        tokohEl.addEventListener('change', () => {
+          const u = new URL(location.href);
+          u.searchParams.set('contoh', 'template');
+          u.searchParams.set('tokoh', tokohEl.value);
+          location.href = u.toString();
+        });
 
-        while (!window.ready) {
-          await new Promise((r) => setTimeout(r, 30));
-        }
+        const resEl = document.getElementById('res');
+        resEl.value = location.hash.includes('xs')
+          ? 'xs'
+          : location.hash.includes('lo')
+            ? 'lo'
+            : 'full';
+        resEl.addEventListener('change', () => {
+          location.hash = resEl.value;
+          location.reload();
+        });
 
-        const c = document.getElementById('c');
-        const scrubber = document.getElementById('scrubber');
-        const btnPlay = document.getElementById('btnPlay');
-        const btnPrev = document.getElementById('btnPrev');
-        const btnNext = document.getElementById('btnNext');
-        const timecode = document.getElementById('timecode');
-        const shotsEl = document.getElementById('shots');
-        const togTajam = document.getElementById('togTajam');
-        const togLoop = document.getElementById('togLoop');
-        const togAudio = document.getElementById('togAudio');
-        const audioWrap = document.getElementById('audioWrap');
-        const btnSnap = document.getElementById('btnSnap');
+        const SKILL = '/plugins/animation-2-5d/skills/animation-2-5d/assets';
+        const WEB = `${location.origin}${SKILL}/web`;
+        const SRC = contoh === 'template' ? `${SKILL}/template` : `${SKILL}/examples/${contoh}`;
+        const LIBS = [
+          '01-base.js',
+          '02-office.js',
+          '03-people.js',
+          '04-cat.js',
+          '05-bird.js',
+          '06-hihu.js',
+          '07-excavation.js',
+          '08-hair.js',
+          '09-catalog.js',
+          '10-hair-hats.js',
+          '11-rig.js',
+        ];
 
-        const TOTAL = window.TOTAL;
-        const LAIN = window.ADEGAN || [];
-        document.getElementById('judul').textContent = contoh === 'template' ? 'Payung (Templat)' : 'Galian (Contoh)';
-        document.getElementById('info').textContent = `${c.width}×${c.height} · ${TOTAL} frame`;
-        scrubber.max = Math.max(0, TOTAL - 1);
+        const fetchText = async (url, optional = false) => {
+          const r = await fetch(url);
+          if (!r.ok) {
+            if (optional) return '';
+            throw new Error(`HTTP ${r.status} saat memuat ${url}`);
+          }
+          return r.text();
+        };
 
-        let audio = null;
+        const toBlobUrl = (code) =>
+          URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+
+        const rewriteImports = (code) => code.replace(/from\s+(['"])\.\//g, `from $1${WEB}/`);
+
         try {
-          const head = await fetch(`${SRC}/voice.mp3`, { method: 'HEAD' });
-          if (head.ok) {
-            audio = new Audio(`${SRC}/voice.mp3`);
-            audio.preload = 'auto';
-            audioWrap.style.display = 'inline-flex';
-          }
-        } catch { }
+          setStatus('<div>Merakit pustaka tokoh (<code>toon.js</code>)…</div>');
+          const libParts = await Promise.all(LIBS.map((n) => fetchText(`${SKILL}/library/${n}`)));
+          const mainChar =
+            contoh === 'template' ? await fetchText(`${SKILL}/${TOKOH_MAP[tokoh]}`, true) : '';
+          const castJs = await fetchText(`${SRC}/cast.js`, true);
+          const toonUrl = toBlobUrl(
+            rewriteImports(libParts.join('') + '\n' + mainChar + '\n' + castJs)
+          );
 
-        let frame = 0;
-        let playing = false;
-        let rafId = 0;
-        let lastClock = 0;
-        let baseFrame = 0;
+          setStatus(`<div>Memuat adegan (${contoh})…</div>`);
+          const [storyCode, worldCode] = await Promise.all([
+            fetchText(`${SRC}/story.js`).then(rewriteImports),
+            fetchText(`${SRC}/world.js`).then(rewriteImports),
+          ]);
+          const storyUrl = toBlobUrl(storyCode);
+          const worldUrl = toBlobUrl(worldCode);
 
-        const shotBtns = SHOTS.map((s) => {
-          const b = document.createElement('button');
-          b.textContent = s.id;
-          b.title = `Frame ${s.a}–${s.b} (${(s.a / 30).toFixed(1)} dtk)`;
-          b.addEventListener('click', () => { stop(); goTo(s.a); });
-          shotsEl.appendChild(b);
-          return { s, b };
-        });
-
-        if (LAIN.length) {
-          const sep = document.createElement('span');
-          sep.className = 'sep';
-          shotsEl.appendChild(sep);
-          LAIN.forEach((nama, i) => {
-            const b = document.createElement('button');
-            b.textContent = nama;
-            b.title = `Adegan khusus: ${nama}`;
-            b.addEventListener('click', () => { stop(); goTo(-1 - i); });
-            shotsEl.appendChild(b);
+          const im = document.createElement('script');
+          im.type = 'importmap';
+          im.textContent = JSON.stringify({
+            imports: {
+              [`${WEB}/toon.js`]: toonUrl,
+              [`${WEB}/story.js`]: storyUrl,
+              [`${WEB}/world.js`]: worldUrl,
+            },
           });
-        }
+          document.head.appendChild(im);
 
-        const render = (f) => {
-          frame = f;
-          window.TAJAM = togTajam.checked;
-          window.renderFrame(f);
-          if (f >= 0) {
-            scrubber.value = f;
-            timecode.textContent = `${f} / ${TOTAL - 1} (${(f / 30).toFixed(2)} dtk)`;
-          } else {
-            timecode.textContent = `Adegan: ${LAIN[-1 - f] || ''}`;
+          setStatus('<div>Memuat mesin 3D, font &amp; tekstur…</div>');
+          const [{ SHOTS }] = await Promise.all([
+            import(`${WEB}/story.js`),
+            import(`${WEB}/main.js`),
+          ]);
+
+          while (!window.ready) {
+            await new Promise((r) => setTimeout(r, 30));
           }
-          for (const { s, b } of shotBtns) {
-            b.classList.toggle('active', f >= s.a && f <= s.b);
-          }
-        };
 
-        const goTo = (f) => {
-          const target = f < 0 ? f : Math.max(0, Math.min(TOTAL - 1, f));
-          render(target);
-          if (audio && target >= 0) audio.currentTime = target / 30;
-        };
+          const c = document.getElementById('c');
+          const scrubber = document.getElementById('scrubber');
+          const btnPlay = document.getElementById('btnPlay');
+          const btnPrev = document.getElementById('btnPrev');
+          const btnNext = document.getElementById('btnNext');
+          const timecode = document.getElementById('timecode');
+          const shotsEl = document.getElementById('shots');
+          const togTajam = document.getElementById('togTajam');
+          const togLoop = document.getElementById('togLoop');
+          const togAudio = document.getElementById('togAudio');
+          const audioWrap = document.getElementById('audioWrap');
+          const btnSnap = document.getElementById('btnSnap');
 
-        const tick = (now) => {
-          if (!playing) return;
-          const next = (audio && togAudio.checked && !audio.paused)
-            ? Math.floor(audio.currentTime * 30)
-            : baseFrame + Math.floor(((now - lastClock) / 1000) * 30);
-          if (next >= TOTAL) {
-            if (togLoop.checked) {
-              lastClock = now;
-              baseFrame = 0;
-              if (audio && togAudio.checked) { audio.currentTime = 0; audio.play().catch(() => { }); }
-              render(0);
-            } else {
-              render(TOTAL - 1);
-              stop();
-              return;
+          const TOTAL = window.TOTAL;
+          const LAIN = window.ADEGAN || [];
+          document.getElementById('judul').textContent =
+            contoh === 'template' ? 'Payung (Templat)' : 'Galian (Contoh)';
+          document.getElementById('info').textContent = `${c.width}×${c.height} · ${TOTAL} frame`;
+          scrubber.max = Math.max(0, TOTAL - 1);
+
+          let audio = null;
+          try {
+            const head = await fetch(`${SRC}/voice.mp3`, { method: 'HEAD' });
+            if (head.ok) {
+              audio = new Audio(`${SRC}/voice.mp3`);
+              audio.preload = 'auto';
+              audioWrap.style.display = 'inline-flex';
             }
-          } else if (next !== frame) {
-            render(next);
+          } catch {}
+
+          let frame = 0;
+          let playing = false;
+          let rafId = 0;
+          let lastClock = 0;
+          let baseFrame = 0;
+
+          const shotBtns = SHOTS.map((s) => {
+            const b = document.createElement('button');
+            b.textContent = s.id;
+            b.title = `Frame ${s.a}–${s.b} (${(s.a / 30).toFixed(1)} dtk)`;
+            b.addEventListener('click', () => {
+              stop();
+              goTo(s.a);
+            });
+            shotsEl.appendChild(b);
+            return { s, b };
+          });
+
+          if (LAIN.length) {
+            const sep = document.createElement('span');
+            sep.className = 'sep';
+            shotsEl.appendChild(sep);
+            LAIN.forEach((nama, i) => {
+              const b = document.createElement('button');
+              b.textContent = nama;
+              b.title = `Adegan khusus: ${nama}`;
+              b.addEventListener('click', () => {
+                stop();
+                goTo(-1 - i);
+              });
+              shotsEl.appendChild(b);
+            });
           }
-          rafId = requestAnimationFrame(tick);
-        };
 
-        const play = () => {
-          if (frame < 0 || frame >= TOTAL - 1) frame = 0;
-          playing = true;
-          btnPlay.textContent = 'Jeda';
-          lastClock = performance.now();
-          baseFrame = frame;
-          if (audio && togAudio.checked) {
-            audio.currentTime = frame / 30;
-            audio.play().catch(() => { });
-          }
-          rafId = requestAnimationFrame(tick);
-        };
+          const render = (f) => {
+            frame = f;
+            window.TAJAM = togTajam.checked;
+            window.renderFrame(f);
+            if (f >= 0) {
+              scrubber.value = f;
+              timecode.textContent = `${f} / ${TOTAL - 1} (${(f / 30).toFixed(2)} dtk)`;
+            } else {
+              timecode.textContent = `Adegan: ${LAIN[-1 - f] || ''}`;
+            }
+            for (const { s, b } of shotBtns) {
+              b.classList.toggle('active', f >= s.a && f <= s.b);
+            }
+          };
 
-        const stop = () => {
-          playing = false;
-          btnPlay.textContent = 'Putar';
-          cancelAnimationFrame(rafId);
-          if (audio) audio.pause();
-        };
+          const goTo = (f) => {
+            const target = f < 0 ? f : Math.max(0, Math.min(TOTAL - 1, f));
+            render(target);
+            if (audio && target >= 0) audio.currentTime = target / 30;
+          };
 
-        btnPlay.addEventListener('click', () => (playing ? stop() : play()));
-        btnPrev.addEventListener('click', () => { stop(); goTo(frame < 0 ? 0 : frame - 1); });
-        btnNext.addEventListener('click', () => { stop(); goTo(frame < 0 ? 0 : frame + 1); });
-        btnSnap.addEventListener('click', () => {
-          render(frame);
-          c.toBlob((b) => {
-            if (!b) return;
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(b);
-            a.download = (frame < 0 ? (LAIN[-1 - frame] || 'adegan') : `frame-${String(frame).padStart(4, '0')}`) + '.jpg';
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-          }, 'image/jpeg', 0.88);
-        });
-        scrubber.addEventListener('input', () => { stop(); goTo(+scrubber.value); });
-        togTajam.addEventListener('change', () => render(frame));
-        togAudio.addEventListener('change', () => {
-          if (!audio) return;
-          if (playing && togAudio.checked) {
-            audio.currentTime = Math.max(0, frame) / 30;
-            audio.play().catch(() => { });
-          } else {
-            audio.pause();
-          }
-        });
+          const tick = (now) => {
+            if (!playing) return;
+            const next =
+              audio && togAudio.checked && !audio.paused
+                ? Math.floor(audio.currentTime * 30)
+                : baseFrame + Math.floor(((now - lastClock) / 1000) * 30);
+            if (next >= TOTAL) {
+              if (togLoop.checked) {
+                lastClock = now;
+                baseFrame = 0;
+                if (audio && togAudio.checked) {
+                  audio.currentTime = 0;
+                  audio.play().catch(() => {});
+                }
+                render(0);
+              } else {
+                render(TOTAL - 1);
+                stop();
+                return;
+              }
+            } else if (next !== frame) {
+              render(next);
+            }
+            rafId = requestAnimationFrame(tick);
+          };
 
-        window.addEventListener('keydown', (e) => {
-          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-          if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); }
-          else if (e.code === 'ArrowLeft') { e.preventDefault(); stop(); goTo(frame < 0 ? 0 : frame - 1); }
-          else if (e.code === 'ArrowRight') { e.preventDefault(); stop(); goTo(frame < 0 ? 0 : frame + 1); }
-        });
+          const play = () => {
+            if (frame < 0 || frame >= TOTAL - 1) frame = 0;
+            playing = true;
+            btnPlay.textContent = 'Jeda';
+            lastClock = performance.now();
+            baseFrame = frame;
+            if (audio && togAudio.checked) {
+              audio.currentTime = frame / 30;
+              audio.play().catch(() => {});
+            }
+            rafId = requestAnimationFrame(tick);
+          };
 
-        overlay.classList.add('hidden');
-        render(0);
-      } catch (e) {
-        const msg = (e && (e.stack || e.message)) || String(e);
-        setStatus(`<div><b>Gagal memuat pratinjau</b></div><div style="white-space:pre-wrap;text-align:left;max-width:100%;overflow:auto;font-size:12px">${msg}</div>`, true);
-      }
-    })();
-  </script>
-</body>
+          const stop = () => {
+            playing = false;
+            btnPlay.textContent = 'Putar';
+            cancelAnimationFrame(rafId);
+            if (audio) audio.pause();
+          };
 
+          btnPlay.addEventListener('click', () => (playing ? stop() : play()));
+          btnPrev.addEventListener('click', () => {
+            stop();
+            goTo(frame < 0 ? 0 : frame - 1);
+          });
+          btnNext.addEventListener('click', () => {
+            stop();
+            goTo(frame < 0 ? 0 : frame + 1);
+          });
+          btnSnap.addEventListener('click', () => {
+            render(frame);
+            c.toBlob(
+              (b) => {
+                if (!b) return;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(b);
+                a.download =
+                  (frame < 0
+                    ? LAIN[-1 - frame] || 'adegan'
+                    : `frame-${String(frame).padStart(4, '0')}`) + '.jpg';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              },
+              'image/jpeg',
+              0.88
+            );
+          });
+          scrubber.addEventListener('input', () => {
+            stop();
+            goTo(+scrubber.value);
+          });
+          togTajam.addEventListener('change', () => render(frame));
+          togAudio.addEventListener('change', () => {
+            if (!audio) return;
+            if (playing && togAudio.checked) {
+              audio.currentTime = Math.max(0, frame) / 30;
+              audio.play().catch(() => {});
+            } else {
+              audio.pause();
+            }
+          });
+
+          window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.code === 'Space') {
+              e.preventDefault();
+              playing ? stop() : play();
+            } else if (e.code === 'ArrowLeft') {
+              e.preventDefault();
+              stop();
+              goTo(frame < 0 ? 0 : frame - 1);
+            } else if (e.code === 'ArrowRight') {
+              e.preventDefault();
+              stop();
+              goTo(frame < 0 ? 0 : frame + 1);
+            }
+          });
+
+          overlay.classList.add('hidden');
+          render(0);
+        } catch (e) {
+          const msg = (e && (e.stack || e.message)) || String(e);
+          setStatus(
+            `<div><b>Gagal memuat pratinjau</b></div><div style="white-space:pre-wrap;text-align:left;max-width:100%;overflow:auto;font-size:12px">${msg}</div>`,
+            true
+          );
+        }
+      })();
+    </script>
+  </body>
 </html>
