@@ -1,4 +1,4 @@
-// main-character.js: tokoh utama milik channel ini. Satu berkas, bisa dibawa ke film berikutnya: start.py --tokoh main-character.js
+// main-character.js: tokoh utama milik channel ini. Satu berkas, bisa dibawa ke film berikutnya: start.py --actor main-character.js
 // Isi di bawah hanya contoh cara menulis. Ganti seluruhnya sesuai prompt pemilik film (references/main-character.md), lalu lihat hasilnya: python3 tools/character.py
 // Digabung di belakang pustaka, jadi semua alat gambar bisa dipakai langsung. story.js mengambilnya dengan: import { UTAMA } from './toon.js'
 

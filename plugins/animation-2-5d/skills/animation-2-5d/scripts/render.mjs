@@ -1,14 +1,14 @@
 // Render film di komputer sendiri. Tidak perlu npm install: cukup Node 18+, Google Chrome (atau Edge/Brave/Chromium), dan ffmpeg.
 //   node render.mjs                  render penuh 1080x1920 jadi output/<nama>.mp4
-//   node render.mjs --pratinjau      versi kecil dan cepat untuk cek gerak
+//   node render.mjs --preview        versi kecil dan cepat untuk cek gerak
 //   node render.mjs --shot 6A,12C    render ulang shot itu saja, sisanya dipakai lagi
-//   node render.mjs --jendela 4      jumlah Chrome yang bekerja bersamaan (bawaan 3)
+//   node render.mjs --windows 4      jumlah Chrome yang bekerja bersamaan (bawaan 3)
 // Untuk mengerjakan film (gambar saja, tanpa video, selalu digambar ulang):
-//   --cek 0,40,88-120   frame tertentu ke folder check/      --langkah 3  lompat tiap 3 frame
-//   --adegan THUMB      adegan di luar film (story.js: lain) ke folder check/
-//   --ukuran penuh|setengah|kecil   bawaan setengah        --polos  tanpa subtitle        --tajam  tanpa blur gerak (untuk memeriksa)        --ke FOLDER
-//   --periksa-3d        cari benda low poly di seluruh film, tanpa menggambar. Otomatis dijalankan di setiap render; render penuh berhenti kalau masih ada (--tetap untuk memaksa)
-//   --paksa             video akhir walau tahap flow.py belum lolos, hanya kalau pemilik film memintanya
+//   --check 0,40,88-120   frame tertentu ke folder check/      --step 3  lompat tiap 3 frame
+//   --scene THUMB         adegan di luar film (story.js: lain) ke folder check/
+//   --size full|half|small   bawaan half        --plain  tanpa subtitle        --sharp  tanpa blur gerak (untuk memeriksa)        --out FOLDER
+//   --check-3d            cari benda low poly di seluruh film, tanpa menggambar. Otomatis dijalankan di setiap render; render penuh berhenti kalau masih ada (--keep untuk memaksa)
+//   --force               video akhir walau tahap flow.py belum lolos, hanya kalau pemilik film memintanya
 //   --chrome            cetak lokasi Chrome yang dipakai
 import http from 'node:http';
 import fs from 'node:fs';
@@ -103,16 +103,16 @@ if (!CR)
 const FILM = JSON.parse(fs.readFileSync(path.join(AKAR, 'film.json'), 'utf8')),
   WEB = path.join(AKAR, 'web'),
   LAIN = FILM.lain || [],
-  periksa = !!arg('periksa-3d'),
-  cek = periksa || arg('cek') !== undefined || arg('adegan') !== undefined,
-  kecil = !!arg('pratinjau');
+  periksa = !!arg('check-3d'),
+  cek = periksa || arg('check') !== undefined || arg('scene') !== undefined,
+  kecil = !!arg('preview');
 if (!cek && spawnSync('ffmpeg', ['-version']).status !== 0)
   mati(
     'ffmpeg tidak ditemukan. Pasang dengan:\n  Mac      brew install ffmpeg\n  Windows  winget install Gyan.FFmpeg   (lalu buka Terminal baru)\n  Linux    sudo apt install ffmpeg'
   );
 if (
   fs.existsSync(path.join(AKAR, 'tools/flow.py')) &&
-  !(cek ? arg('adegan') === 'UTAMA' : arg('paksa'))
+  !(cek ? arg('scene') === 'UTAMA' : arg('force'))
 ) {
   const r = spawnSync(
     WIN ? 'python' : 'python3',
@@ -121,11 +121,11 @@ if (
   );
   if (r.status) mati(r.stderr.trim().replace(/^✗ /, ''));
 } // video akhir baru sesudah lolos cek mutu
-const UK = { penuh: '', setengah: '#lo', kecil: '#xs' },
-  uk = cek ? arg('ukuran') || 'setengah' : kecil ? 'setengah' : 'penuh';
-if (!(uk in UK)) mati('--ukuran harus penuh, setengah, atau kecil');
+const UK = { full: '', half: '#lo', small: '#xs' },
+  uk = cek ? arg('size') || 'half' : kecil ? 'half' : 'full';
+if (!(uk in UK)) mati('--size harus full, half, atau small');
 const DIR = cek
-    ? path.resolve(typeof arg('ke') === 'string' ? arg('ke') : path.join(AKAR, 'check'))
+    ? path.resolve(typeof arg('out') === 'string' ? arg('out') : path.join(AKAR, 'check'))
     : path.join(AKAR, kecil ? 'frame-preview' : 'frame'),
   jalur = (n) =>
     path.join(DIR, n < 0 ? LAIN[-1 - n] + '.png' : String(n).padStart(4, '0') + '.jpg');
@@ -135,7 +135,7 @@ const daftar = (t) =>
     .flatMap((x) => {
       const [a, b = a] = x.split('-').map(Number),
         r = [],
-        k = +(arg('langkah') || 1);
+        k = +(arg('step') || 1);
       if (!Number.isFinite(a) || !Number.isFinite(b)) mati('Nomor frame tidak dikenal: ' + x);
       for (let f = a; f <= b; f += k) r.push(f);
       return r;
@@ -145,10 +145,11 @@ const sisa = new Set(),
   ada = (f) => fs.existsSync(jalur(f));
 if (cek) {
   fs.mkdirSync(DIR, { recursive: true });
-  if (arg('cek') !== undefined)
-    for (const f of daftar(arg('cek') === true ? '0-' + (FILM.total - 1) : arg('cek'))) sisa.add(f);
-  if (arg('adegan') !== undefined)
-    for (const n of arg('adegan') === true ? LAIN : String(arg('adegan')).split(',')) {
+  if (arg('check') !== undefined)
+    for (const f of daftar(arg('check') === true ? '0-' + (FILM.total - 1) : arg('check')))
+      sisa.add(f);
+  if (arg('scene') !== undefined)
+    for (const n of arg('scene') === true ? LAIN : String(arg('scene')).split(',')) {
       const i = LAIN.indexOf(n);
       if (i < 0) mati('Adegan tidak dikenal: ' + n + '. Pilihan: ' + LAIN.join(' '));
       sisa.add(-1 - i);
@@ -179,7 +180,7 @@ if (cek) {
     if (!S.length) mati('Shot tidak dikenal. Pilihan: ' + FILM.shot.map((s) => s.id).join(' '));
     for (const s of S) for (let f = s.a; f <= s.b; f++) fs.rmSync(jalur(f), { force: true });
   }
-  for (const f of daftar(arg('rentang') || '0-' + (FILM.total - 1))) if (!ada(f)) sisa.add(f);
+  for (const f of daftar(arg('range') || '0-' + (FILM.total - 1))) if (!ada(f)) sisa.add(f);
 }
 const antre = [],
   KEL = cek ? 6 : 20;
@@ -195,7 +196,7 @@ const antre = [],
   if (q.length) antre.push(q);
 }
 const TOT = sisa.size,
-  N = Math.max(1, Math.min(8, +(arg('jendela') || Math.min(3, os.cpus().length))));
+  N = Math.max(1, Math.min(8, +(arg('windows') || Math.min(3, os.cpus().length))));
 // ---------- server kecil ----------
 const pegang = {},
   W = {},
@@ -281,12 +282,12 @@ const srv = http.createServer((q, s) => {
             console.log(
               `\n✗ BENDA KOTAK: ${KT.length} properti tampil besar tetapi hanya tersusun dari bidang datar\n${KT.map((x) => `  ${x.nama.padEnd(12)} ${Math.round(x.datar * 100)}% datar, ${Math.round(x.tinggi * 100)}% tinggi layar   shot ${x.shot}, detik ${x.detik}`).join('\n')}\n  Hewan, kendaraan, makanan, dan mainan: buat ulang dengan halus(), bubut(), atau mobilHD() (references/hd-3d.md).\n  Kalau benda aslinya memang kotak (lemari, buku, kardus), tulis alasannya di qc.json: {"kotak": {"${KT[0].nama}": "alasan"}}`
             );
-          if (periksa || (L.length && !cek && !kecil && !arg('tetap'))) {
+          if (periksa || (L.length && !cek && !kecil && !arg('keep'))) {
             tutup = true;
             for (const i in W) W[i].p.kill();
             if (!periksa)
               console.log(
-                '\n✗ Render penuh dihentikan. Perbaiki dulu, atau tambahkan --tetap untuk memaksa.\n'
+                '\n✗ Render penuh dihentikan. Perbaiki dulu, atau tambahkan --keep untuk memaksa.\n'
               );
             process.exit(L.length || (periksa && KT.length) ? 1 : 0);
           }
@@ -385,7 +386,7 @@ const buka = (i) => {
   else if (!MAC && !WIN)
     a.push('--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader');
   a.push(
-    `http://127.0.0.1:${srv.address().port}/render.html?w=${i}${arg('polos') ? '&polos=1' : ''}${arg('tajam') ? '&tajam=1' : ''}${periksa ? '&kotak=1' : ''}&lain=${[...sisa].filter((f) => f < 0).join(',')}${UK[uk]}`
+    `http://127.0.0.1:${srv.address().port}/render.html?w=${i}${arg('plain') ? '&polos=1' : ''}${arg('sharp') ? '&tajam=1' : ''}${periksa ? '&kotak=1' : ''}&lain=${[...sisa].filter((f) => f < 0).join(',')}${UK[uk]}`
   );
   const env = WSL_GPU
     ? (() => {
@@ -411,7 +412,7 @@ const buka = (i) => {
     const h = (pegang[i] || []).filter((f) => sisa.has(f));
     pegang[i] = null;
     if (h.length) antre.unshift(h);
-    if (++c.ulang > 6) mati('Chrome terus tertutup. Coba: node render.mjs --jendela 1');
+    if (++c.ulang > 6) mati('Chrome terus tertutup. Coba: node render.mjs --windows 1');
     setTimeout(() => buka(i), 600);
   });
 };
@@ -513,7 +514,7 @@ const mulai = Date.now(),
       console.log(
         `\nGambar selesai dalam ${dtk((Date.now() - mulai) / 1000)}${cek ? ' di ' + DIR : ''}`
       );
-    if (!cek && !arg('rentang')) {
+    if (!cek && !arg('range')) {
       console.log('Menyusun video…');
       fs.mkdirSync(path.join(AKAR, 'output'), { recursive: true });
       const o = await video();

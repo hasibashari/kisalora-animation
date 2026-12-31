@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Thumbnail 1080x1920 dari adegan THUMB + judul. Jalankan dari folder proyek:
-  node tools/render.mjs --adegan THUMB --ukuran penuh && python3 tools/thumb.py
+  node tools/render.mjs --scene THUMB --size full && python3 tools/thumb.py
 Judul diatur di thumb.json:  {"gambar": "check/THUMB.png", "baris": [["MACET TOTAL", "#ffffff", 190, 556], ["GARA-GARA KAMU", "#ffd92e", 150, 716]], "miring": 2}
 baris = [tulisan, warna, ukuran huruf, tinggi y]. Semua yang penting harus di kotak tengah 1080x1080 (y 420-1500): Instagram di laptop memotong atas dan bawahnya.
 Hasil: output/<nama>-thumbnail.png + check/thumb-crops.jpg (tampilan di laptop, grid 4:5 dan 3:4, dan ukuran kecil)."""
@@ -18,7 +18,7 @@ W, H = 1080, 1920
 FP = 'web/LilitaOne_400Regular.ttf'
 im = Image.open(J.get('gambar', 'check/THUMB.png')).convert('RGB')
 if im.size != (W, H):
-    sys.exit(f'Gambarnya {im.size}, harus 1080x1920. Render dengan --ukuran penuh')
+    sys.exit(f'Gambarnya {im.size}, harus 1080x1920. Render dengan --size full')
 im = (
     ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(J.get('warna', 1.14)))
     .enhance(J.get('kontras', 1.05))

@@ -206,7 +206,7 @@ json.dump(
     open('timing.json', 'w'),
     ensure_ascii=False,
 )
-if '--diam' not in sys.argv:
+if '--quiet' not in sys.argv:
     print(
         f'VO {DUR:.2f} dtk = {int(np.ceil(DUR * 30))} frame, {len(W)} kata, {len(W) / DUR:.2f} kata/dtk, kecocokan {best[1] / len(W):.2f} (di bawah 0,8 wajar)'
     )

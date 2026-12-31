@@ -503,7 +503,7 @@ const NI = 6;
  *  N      { '1A': (f, l, s) => ({ cam, foc, ap, act, world, light, shake, hand, sh }) }   f frame film, l frame dalam shot, s detik film
  *  cahaya preset dasar                     loop  id shot terakhir yang menyambung ke shot pertama (dihitung sebagai shot pertama pada waktu negatif)
  *  benih  { id: angka } bila dua shot harus punya gerak hidup yang menyambung
- *  lain   { NAMA: (f, l, s) => ({...}) } adegan di luar waktu film: thumbnail, lembar pemeran. Dirender dengan --adegan NAMA */
+ *  lain   { NAMA: (f, l, s) => ({...}) } adegan di luar waktu film: thumbnail, lembar pemeran. Dirender dengan --scene NAMA */
 export const film = ({ TOTAL, ST, TR = {}, N, cahaya = SIANG, loop, benih = {}, lain = {} }) => {
   const SHOTS = ST.map(([id, a], i) => ({
       id,

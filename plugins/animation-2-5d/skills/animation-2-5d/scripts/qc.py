@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gerbang mutu. Jalankan dari folder proyek sesudah semua adegan selesai, dan ulangi setiap habis mengubah kode:
   python3 tools/qc.py              periksa semua frame, buat lembar gambar yang harus dilihat, tulis check/review.md
-  python3 tools/qc.py --cepat      hanya pemeriksaan otomatis (tanpa lembar gambar), untuk dipakai sambil bekerja
-  python3 tools/qc.py --teliti     lembar gambarnya dari ukuran penuh (lebih lama, untuk pemeriksaan terakhir atau shot muka dan tangan yang dekat)
+  python3 tools/qc.py --fast       hanya pemeriksaan otomatis (tanpa lembar gambar), untuk dipakai sambil bekerja
+  python3 tools/qc.py --thorough   lembar gambarnya dari ukuran penuh (lebih lama, untuk pemeriksaan terakhir atau shot muka dan tangan yang dekat)
   python3 tools/qc.py --status     lihat apa yang masih kurang
 Urutannya: build -> pose (qc-static.mjs) -> tabrakan 2D/3D (collide.mjs) -> low poly -> lembar gambar. pack.py menolak membungkus sebelum semuanya lolos dan review.md terisi.
 Temuan yang memang wajar ditulis alasannya di qc.json, misalnya {"tabrak": {"3B:kursiA": "duduk di kursi"}, "diam": {"5A": "waktu berhenti"}, "kotak": {"lemari": "lemari kayu memang kotak"}}."""
@@ -96,14 +96,14 @@ def main():
     O['pose'] = jalan('Pose', ['node', 'tools/qc-static.mjs'])
     O['tabrakan'] = jalan(
         'Tabrakan 2D dan 3D, semua frame',
-        ['node', 'tools/collide.mjs', '2' if '--cepat' in sys.argv else '1'],
+        ['node', 'tools/collide.mjs', '2' if '--fast' in sys.argv else '1'],
     )
     O['3d'] = jalan(
-        'Benda 3D', ['node', 'tools/render.mjs', '--periksa-3d'], ('LOW POLY', 'BENDA KOTAK')
+        'Benda 3D', ['node', 'tools/render.mjs', '--check-3d'], ('LOW POLY', 'BENDA KOTAK')
     )
     P = json.loads((C / 'qc-static.json').read_text(encoding='utf-8'))
     lembar = []
-    if '--cepat' not in sys.argv:
+    if '--fast' not in sys.argv:
         from PIL import Image, ImageDraw, ImageFont
 
         D = C / 'qc'
@@ -113,13 +113,13 @@ def main():
             [
                 'node',
                 'tools/render.mjs',
-                '--cek',
+                '--check',
                 ','.join(map(str, F)),
-                '--ukuran',
-                'penuh' if '--teliti' in sys.argv else 'setengah',
-                '--polos',
-                '--tajam',
-                '--ke',
+                '--size',
+                'full' if '--thorough' in sys.argv else 'half',
+                '--plain',
+                '--sharp',
+                '--out',
                 str(D / 'f'),
             ],
             stdout=subprocess.DEVNULL,

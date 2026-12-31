@@ -3,7 +3,7 @@
 Tiap pengguna skill ini harus punya tokoh yang berbeda. Tokohnya berasal dari kata-kata pemilik film dan digambar sendiri di `main-character.js`, bukan dipilih dari pustaka. Pustaka (`characters.md`) hanya untuk pemeran pembantu dan sebagai contoh cara menggambar.
 
 ## Prompt isian
-Kirim di balasan pertama, bersama daftar ide, dalam bahasa pemilik film. Salin utuh supaya ia tinggal mengisi, lalu BERHENTI. Jawabannya dicatat kata demi kata lewat `start.py --karakter "..."` atau `flow.py karakter "..."`, dan `PROFIL.prompt` harus sama dengan itu:
+Kirim di balasan pertama, bersama daftar ide, dalam bahasa pemilik film. Salin utuh supaya ia tinggal mengisi, lalu BERHENTI. Jawabannya dicatat kata demi kata lewat `start.py --character "..."` atau `flow.py karakter "..."`, dan `PROFIL.prompt` harus sama dengan itu:
 
 > **Buat karaktermu sendiri.** Salin, isi, lalu kirim. Yang kosong biar aku yang mengusulkan.
 > ```
@@ -23,8 +23,8 @@ Kirim di balasan pertama, bersama daftar ide, dalam bahasa pemilik film. Salin u
 |---|---|
 | diisi, sebagian atau semua | gambar satu tokoh. Yang kosong kamu tentukan supaya cocok dengan yang diisi |
 | sketsa | tiru ciri, baju, dan warnanya dengan gaya film ini |
-| "terserah" | `python3 tools/character.py --acak`, sesuaikan tiga bahannya dengan ide filmnya, gambar ketiganya sebagai `PILIHAN` |
-| melampirkan `main-character.js` | `start.py ... --tokoh berkas`. Tahap ini langsung lolos |
+| "terserah" | `python3 tools/character.py --random`, sesuaikan tiga bahannya dengan ide filmnya, gambar ketiganya sebagai `PILIHAN` |
+| melampirkan `main-character.js` | `start.py ... --actor berkas`. Tahap ini langsung lolos |
 | melampirkan `main-character.txt` (versi lama) | pindahkan objek dan gambarnya ke bentuk `main-character.js`, jangan digambar ulang |
 | menyebut artis, tokoh film, atau maskot | tolak dengan sopan, tanyakan sifat atau ciri apa yang ia suka darinya, lalu buat tokoh baru |
 

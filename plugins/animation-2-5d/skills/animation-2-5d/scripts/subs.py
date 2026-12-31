@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Subtitle: subs.txt -> web/subs.json. Jalankan dari folder proyek.
   python3 tools/subs.py           periksa dan pasang
-  python3 tools/subs.py --draf    buat subs.txt awal dari timing.json (tandai sendiri kata kuncinya dengan *bintang*)
+  python3 tools/subs.py --draft   buat subs.txt awal dari timing.json (tandai sendiri kata kuncinya dengan *bintang*)
 Satu baris subs.txt:   mulai-selesai | BARIS SATU / BARIS *KATA KUNCI* | y=0.535
 Kata di antara bintang jadi kuning. y (opsional) = letak tegak, bawaan 0.75; pindahkan kalau menutupi muka atau lelucon."""
 
@@ -51,7 +51,7 @@ def potong(q):
     return terbaik[1]
 
 
-if '--draf' in sys.argv:
+if '--draft' in sys.argv:
     if Path('subs.txt').exists():
         sys.exit('subs.txt sudah ada; hapus atau ganti nama dulu')
     K = json.load(open('timing.json'))['kata']
@@ -85,7 +85,7 @@ if '--draf' in sys.argv:
     Path('subs.txt').write_text('\n'.join(o) + '\n', encoding='utf-8')
     print(
         len(o) - 1,
-        'baris draf di subs.txt. Tandai kata kunci, rapikan potongan, lalu jalankan lagi tanpa --draf',
+        'baris draf di subs.txt. Tandai kata kunci, rapikan potongan, lalu jalankan lagi tanpa --draft',
     )
     sys.exit()
 C = []

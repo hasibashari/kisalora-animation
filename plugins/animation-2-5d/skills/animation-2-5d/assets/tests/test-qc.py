@@ -28,9 +28,9 @@ for n in ('faulty', 'fixed'):
             sys.executable,
             str(S / 'scripts/start.py'),
             str(p),
-            '--judul',
+            '--title',
             'Uji QC',
-            '--tokoh',
+            '--actor',
             str(S / 'assets/template/main-character.js'),
         ],
         check=True,
@@ -46,7 +46,7 @@ function mobilKu(A) { const { cat, kaca, karet, add, bx, cy, gab, pr, PI } = A, 
 """,
             encoding='utf-8',
         )
-    k, t = jalan(p, sys.executable, 'tools/qc.py', '--cepat')
+    k, t = jalan(p, sys.executable, 'tools/qc.py', '--fast')
     if n == 'fixed':
         cek('film benar lolos tanpa temuan', k == 0)
         k == 0 or print(t[-2500:])

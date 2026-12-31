@@ -61,13 +61,13 @@ Pakai hanya yang tampil di film; hewan berbulu membuat render lebih lama.
 
 ## Pemeriksa otomatis
 ```bash
-node tools/render.mjs --periksa-3d
+node tools/render.mjs --check-3d
 ```
-Ia mengukur semua benda dari kamera film ini di awal, tengah, dan akhir tiap shot. Benda yang sisi datarnya menyimpang 2 piksel atau lebih (di gambar 1080 x 1920) dilaporkan bersama nama, shot, dan letaknya. Pemeriksa ini juga berjalan di setiap `--cek`, `--adegan`, dan render penuh. Render penuh berhenti sendiri kalau masih ada yang low poly.
+Ia mengukur semua benda dari kamera film ini di awal, tengah, dan akhir tiap shot. Benda yang sisi datarnya menyimpang 2 piksel atau lebih (di gambar 1080 x 1920) dilaporkan bersama nama, shot, dan letaknya. Pemeriksa ini juga berjalan di setiap `--check`, `--scene`, dan render penuh. Render penuh berhenti sendiri kalau masih ada yang low poly.
 
-Kalau ada laporan: benda organik diganti `halus()`, benda bulat dinaikkan sisinya, hasil ekstrusi dibungkus `A.lembutkan(geometri)`. Jangan memakai `--tetap` tanpa izin pengguna, dan jangan menaikkan batas pikselnya.
+Kalau ada laporan: benda organik diganti `halus()`, benda bulat dinaikkan sisinya, hasil ekstrusi dibungkus `A.lembutkan(geometri)`. Jangan memakai `--keep` tanpa izin pengguna, dan jangan menaikkan batas pikselnya.
 
-`--periksa-3d` dan `qc.py` juga mencari **BENDA KOTAK**: properti buatanmu yang tingginya 15% layar atau lebih dan 80% permukaannya bidang datar. Hewan, kendaraan, makanan, dan mainan harus dibuat ulang. Kalau benda aslinya memang kotak, tulis alasannya di `qc.json`: `{ "kotak": { "lemari": "lemari kayu memang kotak" } }`.
+`--check-3d` dan `qc.py` juga mencari **BENDA KOTAK**: properti buatanmu yang tingginya 15% layar atau lebih dan 80% permukaannya bidang datar. Hewan, kendaraan, makanan, dan mainan harus dibuat ulang. Kalau benda aslinya memang kotak, tulis alasannya di `qc.json`: `{ "kotak": { "lemari": "lemari kayu memang kotak" } }`.
 
 ## Yang tidak bisa dilihat pemeriksa
 Pemeriksa hanya mengukur lengkung dan bidang datar. Ia tidak tahu apakah bentuknya mirip benda asli, dan benda yang dibangun langsung di lokasi (tanpa `pr`) tidak diperiksa kotak atau tidaknya. Karena itu, untuk tiap benda penting:

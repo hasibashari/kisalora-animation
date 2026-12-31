@@ -1769,7 +1769,7 @@ function S5(s) {
     ],
   };
 }
-/** adegan thumbnail: tidak ikut film, dirender dengan --adegan THUMB */
+/** adegan thumbnail: tidak ikut film, dirender dengan --scene THUMB */
 const THUMB = (f, l, s) => {
   const v = f,
     k = [-6.7, 0, 2.3],

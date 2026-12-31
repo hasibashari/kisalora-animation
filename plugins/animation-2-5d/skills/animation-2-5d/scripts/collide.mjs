@@ -30,7 +30,7 @@ const macet = setInterval(() => {
   if (Date.now() - kabar < 240000) return;
   for (const p of P) p.kill();
   console.log(
-    '✗ Chrome tidak menjawab 4 menit. Jalankan lagi. Kalau terulang: node tools/build.mjs, lalu node tools/render.mjs --cek 0 untuk melihat galatnya'
+    '✗ Chrome tidak menjawab 4 menit. Jalankan lagi. Kalau terulang: node tools/build.mjs, lalu node tools/render.mjs --check 0 untuk melihat galatnya'
   );
   process.exit(2);
 }, 5000);
@@ -123,7 +123,7 @@ const selesai = () => {
     );
   console.log(
     B.length
-      ? `\n✗ ${B.length} temuan di ${H.length} frame. Lihat dari dekat: node tools/render.mjs --cek ${[...new Set(B.map((x) => x.fm))].slice(0, 24).join(',')} --ukuran penuh`
+      ? `\n✗ ${B.length} temuan di ${H.length} frame. Lihat dari dekat: node tools/render.mjs --check ${[...new Set(B.map((x) => x.fm))].slice(0, 24).join(',')} --size full`
       : `✓ 2D dan 3D bersih: ${H.length} frame diperiksa, tidak ada tabrakan`
   );
   setTimeout(() => {

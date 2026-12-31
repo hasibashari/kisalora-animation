@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cek gerak seluruh film dari render kecil: adakah gambar yang beku atau loncat?
-  node tools/render.mjs --cek --ukuran kecil --polos --ke check/small && python3 tools/motion.py check/small
+  node tools/render.mjs --check --size small --plain --out check/small && python3 tools/motion.py check/small
 beku     = dua frame berurutan sama persis (tokoh atau kamera berhenti total): beri gerak hidup
 lonjakan = perubahan mendadak di tengah shot: wajar untuk kamera disentak, tulisan muncul, atau lampu menyala; selain itu perbaiki
 loop     = beda frame terakhir ke frame pertama dibanding tetangganya; harus kira-kira sama besar"""

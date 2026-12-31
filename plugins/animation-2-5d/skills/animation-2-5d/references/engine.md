@@ -83,7 +83,7 @@ export const { SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } = film
   cahaya: SIANG,                       // preset dasar
   loop: '13C',                         // id shot penutup yang menyambung ke shot pertama; tidak perlu ditulis di N
   benih: { '5A': 5, '5B': 5 },         // dua shot dengan gerak hidup yang menyambung
-  lain: { THUMB: () => ({...}), KAMU: potret(KAMU) },   // di luar film: node tools/render.mjs --adegan THUMB
+  lain: { THUMB: () => ({...}), KAMU: potret(KAMU) },   // di luar film: node tools/render.mjs --scene THUMB
 });
 ```
 `TR` = cara masuk shot: `['W', 1, 0]` kamera disentak ke kanan (keluar 4 frame, masuk 6 frame), `['Z']` menembus maju, tanpa entri = potongan langsung atau gerak yang menyambung. Motion blur dihitung sendiri.
@@ -94,12 +94,12 @@ export const { SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } = film
 | Perintah | Guna |
 |---|---|
 | `node tools/build.mjs` | wajib setiap habis mengubah kode: gabung, cek sintaks, hitung semua frame, tangkap salah ketik pose/ekspresi/perlengkapan |
-| `node tools/render.mjs --cek 12,40,88-120 [--langkah 3] [--ukuran penuh]` | gambar contoh ke `check/` |
-| tambah `--tajam` | tanpa blur gerak, untuk memeriksa tangan dan muka di tengah gerakan |
+| `node tools/render.mjs --check 12,40,88-120 [--step 3] [--size full]` | gambar contoh ke `check/` |
+| tambah `--sharp` | tanpa blur gerak, untuk memeriksa tangan dan muka di tengah gerakan |
 | `python3 tools/qc.py`, `node tools/collide.mjs 1` | gerbang mutu dan pemeriksa tabrakan (`checks.md`) |
-| `node tools/render.mjs --adegan THUMB` | adegan luar film, hasil PNG |
+| `node tools/render.mjs --scene THUMB` | adegan luar film, hasil PNG |
 | `python3 tools/sheet.py check/sheet.jpg check 0-240 4` | satukan untuk dilihat |
-| `node tools/render.mjs --cek --ukuran kecil --polos --ke check/small` lalu `python3 tools/motion.py check/small` | cek gerak seluruh film |
+| `node tools/render.mjs --check --size small --plain --out check/small` lalu `python3 tools/motion.py check/small` | cek gerak seluruh film |
 
 Tanpa GPU: ukuran kecil sekitar 0,4 detik per frame, setengah 1 detik, penuh 4-8 detik. Shot dengan `mutu` kira-kira dua kali lebih lama. Render penuh sebuah film di sini makan waktu berjam-jam; itu tugas laptop pemilik film lewat ZIP.
 

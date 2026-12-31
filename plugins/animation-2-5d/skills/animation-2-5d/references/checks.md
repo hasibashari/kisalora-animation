@@ -3,7 +3,7 @@
 ## Sebelum mengirim storyboard
 - [ ] `build.mjs` lolos, semua panel sudah dilihat satu per satu pada ukuran setengah
 - [ ] bandingkan 3 panel dengan `assets/reference-images/style-1.jpg`: garis, cahaya, kekayaan latar setara
-- [ ] `node tools/render.mjs --periksa-3d` menulis "tidak ada benda low poly", dan tiap benda penting sudah dilihat dari dekat (`hd-3d.md`)
+- [ ] `node tools/render.mjs --check-3d` menulis "tidak ada benda low poly", dan tiap benda penting sudah dilihat dari dekat (`hd-3d.md`)
 - [ ] semua orang dilihat dari dekat (`characters.md`, aturan wajib): rambut seperti rambut orang (utuh, ada helainya, dua telinga kelihatan, tidak ada tempelan di kepala botak) dan tidak ada yang kembar, topi melingkari dahi dan rambut keluar di sampingnya, kaki orang duduk tidak dobel; `build.mjs` tidak menulis "Rambut kembar"
 - [ ] daftar periksa di `storyboard.md`
 - [ ] 3-6 shot istimewa sudah dipilih, dibandingkan dengan `assets/reference-images/special-shots.jpg`, dan muka tokohnya tetap paling terang
@@ -11,9 +11,9 @@
 ## Gerbang mutu: `tools/qc.py`
 | Perintah | Guna |
 |---|---|
-| `python3 tools/qc.py --cepat` | sambil bekerja: pose, tabrakan, low poly. Tanpa lembar gambar |
+| `python3 tools/qc.py --fast` | sambil bekerja: pose, tabrakan, low poly. Tanpa lembar gambar |
 | `python3 tools/qc.py` | sebelum membungkus: semua frame, ditambah lembar gambar tajam tanpa blur gerak, dengan potongan dekat muka dan tangan |
-| `python3 tools/qc.py --teliti` | sama, gambarnya dari ukuran penuh |
+| `python3 tools/qc.py --thorough` | sama, gambarnya dari ukuran penuh |
 | `python3 tools/qc.py --status` | apa yang masih kurang |
 | `node tools/collide.mjs 1` | hanya tabrakan 2D dan 3D, semua frame |
 
@@ -46,14 +46,14 @@ Yang TIDAK bisa dihitung mesin, jadi wajib dilihat di lembar gambar dan ditulis 
 
 ## Sebelum membungkus ZIP
 **`python3 tools/qc.py --status` menulis "QC lolos".** Sesudah itu:
-0. **3D HD.** `node tools/render.mjs --periksa-3d` bersih. Benda baru yang ditambahkan sesudah storyboard juga dilihat dari dekat.
+0. **3D HD.** `node tools/render.mjs --check-3d` bersih. Benda baru yang ditambahkan sesudah storyboard juga dilihat dari dekat.
 1. **Gerak.** Render kecil seluruh film, jalankan `motion.py`. `beku` harus kosong. Setiap `lonjakan` harus bisa dijelaskan (sentakan kamera, tulisan muncul, lampu menyala). `loop` harus sebanding dengan tetangganya.
 2. **Lihat urutannya.** `sheet.py` untuk tiap adegan padat, langkah 2-3 frame: kaki tidak meluncur, tangan tetap memegang, pose tidak loncat, orang tidak saling tembus.
 3. **Sambungan shot.** Lihat 4 frame sebelum dan 6 frame sesudah setiap potongan.
 4. **Shot istimewa.** Lihat 8 frame berurutan dari tiap shot yang memakai `mutu`: pantulannya diam mengikuti lantai, tidak berkedip, subtitle di atasnya tetap terbaca.
 5. **Suara.** Ukuran dari `mix.py`; bunyi jatuh di frame kontaknya; VO tetap terdengar jelas di bagian ramai.
 6. **Subtitle.** Lihat 6-8 frame bersubtitle pada ukuran penuh: ejaan, letak, tidak menutupi muka.
-7. **Paket.** `python3 tools/pack.py --uji` harus menulis "paket jalan dari folder kosong".
+7. **Paket.** `python3 tools/pack.py --test` harus menulis "paket jalan dari folder kosong".
 
 Laporkan apa adanya: apa yang dicek, apa yang belum bisa dicek di sini (misalnya kecepatan di laptop pemilik film).
 

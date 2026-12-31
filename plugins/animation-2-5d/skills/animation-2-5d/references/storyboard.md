@@ -17,7 +17,7 @@ Nomor shot dan waktu, gambar, subtitle, narasi, satu kalimat apa yang terlihat, 
 ## Periksa sebelum mengirim
 - Tiap panel dibaca tanpa narasi: ceritanya masih nyambung?
 - Ukuran dan sudut berselang-seling: dekat, lebar, atas, bawah, belakang, mata tokoh.
-- `python3 tools/qc.py --cepat` bersih (temuan `diam` boleh menunggu tahap animasi), dan panelnya sudah dibandingkan dengan `assets/reference-images/wrong-vs-right.jpg`.
+- `python3 tools/qc.py --fast` bersih (temuan `diam` boleh menunggu tahap animasi), dan panelnya sudah dibandingkan dengan `assets/reference-images/wrong-vs-right.jpg`.
 - Semua kaki napak, tangan memegang, skala benda benar, tulisan tidak terbalik.
 - Tidak ada muka yang tertutup subtitle, benda depan, atau tepi layar.
 - Benda yang diceritakan terlihat jelas. Kalau leluconnya bergantung pada satu benda (balon, plat, papan), beri satu gambar dekat yang tidak mungkin salah dibaca.

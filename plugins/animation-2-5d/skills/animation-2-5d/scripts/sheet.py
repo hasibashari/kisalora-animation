@@ -2,7 +2,7 @@
 """Susun gambar hasil render jadi satu lembar untuk dilihat sekaligus.
   python3 tools/sheet.py check/sheet.jpg check          semua gambar di folder check
   python3 tools/sheet.py check/a.jpg check 0-240 3       frame 0-240, tiap 3 frame
-Pilihan: --kolom 6  --lebar 270"""
+Pilihan: --cols 6  --width 270"""
 
 import re
 import sys
@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 A = sys.argv[1:]
-O = {'kolom': 6, 'lebar': 270}
+O = {'cols': 6, 'width': 270}
 for n in list(O):
     if '--' + n in A:
         i = A.index('--' + n)
@@ -32,7 +32,7 @@ if len(A) > 3:
     F = F[:: int(A[3])]
 if not F:
     sys.exit('Tidak ada gambar yang cocok')
-w, c = O['lebar'], min(O['kolom'], len(F))
+w, c = O['width'], min(O['cols'], len(F))
 im = Image.open(F[0])
 h = round(w * im.height / im.width)
 S = Image.new('RGB', (c * w, -(-len(F) // c) * h))

@@ -2,7 +2,7 @@
 """Dengarkan VO dengan pengenal suara (Whisper small, jalan di komputer sendiri). Untuk mencocokkan waktu dari timing.py.
   python3 tools/listen.py voice.mp3                    tiap potongan bicara + waktunya
   python3 tools/listen.py voice.mp3 12.4-13.1 20-21.5  potongan tertentu, untuk mencari batas kata
-Pertama kali: memasang sherpa-onnx dan mengunduh model 640 MB dari GitHub ke ~/.cache/animasi-2-5d. Bahasa bawaan id (ubah: --bahasa en).
+Pertama kali: memasang sherpa-onnx dan mengunduh model 640 MB dari GitHub ke ~/.cache/animasi-2-5d. Bahasa bawaan id (ubah: --lang en).
 Kalau unduhan ditolak jaringan, lewati alat ini; timing.py sudah cukup, lalu minta pemilik VO mengecek tabelnya."""
 
 import re
@@ -15,8 +15,8 @@ from pathlib import Path
 
 A = sys.argv[1:]
 BHS = 'id'
-if '--bahasa' in A:
-    i = A.index('--bahasa')
+if '--lang' in A:
+    i = A.index('--lang')
     BHS = A[i + 1]
     del A[i : i + 2]
 if not A:

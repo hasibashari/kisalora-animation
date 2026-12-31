@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bungkus film jadi ZIP yang dirender satu perintah di laptop. Jalankan dari folder proyek setelah mix.py dan subs.py:
 python3 tools/pack.py            -> output/<nama>-render.zip
-python3 tools/pack.py --uji      lalu ekstrak ke folder kosong dan render 40 frame untuk memastikan paketnya jalan
-python3 tools/pack.py --proyek   -> output/<nama>-project.zip: seluruh proyek, untuk dilanjutkan di chat atau komputer lain"""
+python3 tools/pack.py --test     lalu ekstrak ke folder kosong dan render 40 frame untuk memastikan paketnya jalan
+python3 tools/pack.py --project  -> output/<nama>-project.zip: seluruh proyek, untuk dilanjutkan di chat atau komputer lain"""
 
 from flow import belum
 from qc import kurang
@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-if '--proyek' in sys.argv:
+if '--project' in sys.argv:
     nama = json.load(open('project.json', encoding='utf-8'))['nama']
     Z = Path(f'output/{nama}-project.zip')
     Path('output').mkdir(exist_ok=True)
@@ -37,14 +37,14 @@ if '--proyek' in sys.argv:
     sys.exit()
 r = subprocess.run(['node', 'tools/build.mjs'])
 r.returncode and sys.exit(1)
-# gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --paksa hanya kalau pemilik film sendiri yang memintanya
+# gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --force hanya kalau pemilik film sendiri yang memintanya
 sys.path.insert(0, 'tools')
 K = belum('cek') + kurang()
-if K and '--paksa' not in sys.argv:
+if K and '--force' not in sys.argv:
     sys.exit('✗ Belum boleh dibungkus:\n  ' + '\n  '.join(K[:20]))
 if K:
     print(
-        '! Dibungkus dengan --paksa walau QC belum lolos. Beri tahu pemilik film apa yang belum beres:\n  '
+        '! Dibungkus dengan --force walau QC belum lolos. Beri tahu pemilik film apa yang belum beres:\n  '
         + '\n  '.join(K[:20])
     )
 F = json.load(open('film.json', encoding='utf-8'))
@@ -72,7 +72,7 @@ Yang dibutuhkan: Node 18+, ffmpeg, dan Google Chrome. Tidak perlu npm install.
    Windows   buka foldernya di Explorer, klik kolom alamat, ketik cmd, lalu Enter
 3. Cek dulu versi kecilnya:
 
-   node render.mjs --pratinjau
+   node render.mjs --preview
 
 4. Kalau sudah cocok, render penuh:
 
@@ -80,7 +80,7 @@ Yang dibutuhkan: Node 18+, ffmpeg, dan Google Chrome. Tidak perlu npm install.
 
 Pilihan lain:
    node render.mjs --shot 6A,12C   render ulang shot itu saja
-   node render.mjs --jendela 2     kurangi Chrome kalau laptop terasa berat (bawaan 3)
+   node render.mjs --windows 2     kurangi Chrome kalau laptop terasa berat (bawaan 3)
 
 Kalau terputus, jalankan lagi perintah yang sama. Frame yang sudah jadi tidak diulang.
 Folder "frame" dan "frame-preview" boleh dihapus setelah videonya jadi.
@@ -100,11 +100,11 @@ with zipfile.ZipFile(Z, 'w', zipfile.ZIP_DEFLATED) as z:
         if p.is_file() and p.suffix in ('.js', '.html', '.json', '.ttf', '.jpg', '.png'):
             z.write(p, R + str(p.as_posix()))
 print(f'{Z}: {Z.stat().st_size / 1e6:.1f} MB, {len(zipfile.ZipFile(Z).namelist())} berkas')
-if '--uji' in sys.argv:
+if '--test' in sys.argv:
     t = Path(tempfile.mkdtemp(prefix='pack-test-'))
     zipfile.ZipFile(Z).extractall(t)
     d = t / R
-    q = subprocess.run(['node', 'render.mjs', '--pratinjau', '--rentang', '0-39'], cwd=d)
+    q = subprocess.run(['node', 'render.mjs', '--preview', '--range', '0-39'], cwd=d)
     m = len(list((d / 'frame-preview').glob('*.jpg')))
     shutil.rmtree(t, ignore_errors=True)
     print(

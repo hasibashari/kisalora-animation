@@ -70,7 +70,7 @@ def qc(**x):
 
 
 subprocess.run(
-    [sys.executable, str(S / 'scripts/start.py'), str(P), '--judul', 'Uji Alur'],
+    [sys.executable, str(S / 'scripts/start.py'), str(P), '--title', 'Uji Alur'],
     check=True,
     stdout=subprocess.DEVNULL,
 )
@@ -90,9 +90,9 @@ k, t = flow()
 cek('formulir karakter dicetak, alur berhenti', FORMULIR in t and 'BERHENTI' in t, t)
 k, t = jalan('node', 'tools/build.mjs')
 for n, x in (
-    ('gambar cek', ('--cek', '30')),
-    ('gambar adegan', ('--adegan', 'THUMB')),
-    ('pratinjau', ('--pratinjau',)),
+    ('gambar cek', ('--check', '30')),
+    ('gambar adegan', ('--scene', 'THUMB')),
+    ('pratinjau', ('--preview',)),
     ('render akhir', ()),
 ):
     k, t = jalan('node', 'tools/render.mjs', *x)
@@ -175,9 +175,9 @@ r = subprocess.run(
         sys.executable,
         str(S / 'scripts/start.py'),
         str(Q),
-        '--judul',
+        '--title',
         'Dua',
-        '--tokoh',
+        '--actor',
         str(P / 'main-character.js'),
     ],
     capture_output=True,
@@ -304,7 +304,7 @@ k, t = flow('butuh', 'cek')
 cek('proyek lama tidak dibatasi', k == 0, t)
 Q = T / 'contoh'
 subprocess.run(
-    [sys.executable, str(S / 'scripts/start.py'), str(Q), '--dari', 'excavation'],
+    [sys.executable, str(S / 'scripts/start.py'), str(Q), '--from', 'excavation'],
     stdout=subprocess.DEVNULL,
 )
 c = lambda: subprocess.run([sys.executable, 'tools/flow.py', 'butuh', 'cek'], cwd=Q).returncode

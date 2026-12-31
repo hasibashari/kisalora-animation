@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lembar tokoh utama dari main-character.js: depan, belakang, berjalan, berakting, enam ekspresi, warna, dan di dunia 3D.
   python3 tools/character.py            periksa lalu gambar -> output/character/<nama>.jpg
-  python3 tools/character.py --acak     tiga bahan acak untuk pemilik film yang menjawab "terserah"
+  python3 tools/character.py --random   tiga bahan acak untuk pemilik film yang menjawab "terserah"
 Kalau main-character.js mengekspor PILIHAN = [{...UTAMA, ...}, ...], lembarnya berisi pilihan bernomor untuk ditunjuk."""
 
 import http.server
@@ -191,10 +191,10 @@ def gambar(d):
             [
                 'node',
                 'tools/render.mjs',
-                '--polos',
-                '--ke',
+                '--plain',
+                '--out',
                 str(Path('check').resolve()),
-                '--adegan',
+                '--scene',
                 'UTAMA',
             ],
             capture_output=True,
@@ -283,7 +283,7 @@ def gambar(d):
 
 
 def main():
-    if '--acak' in sys.argv:
+    if '--random' in sys.argv:
         K = {k: random.sample(v, 3) for k, v in ACAK.items()}
         for i in range(3):
             print(

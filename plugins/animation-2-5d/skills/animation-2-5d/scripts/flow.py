@@ -223,7 +223,7 @@ def cek_storyboard(d):
         )
     q = qc()
     if q.get('sidik') != kode():
-        L.append(f'Pemeriksaan belum dijalankan untuk kode yang sekarang: {PY} tools/qc.py --cepat')
+        L.append(f'Pemeriksaan belum dijalankan untuk kode yang sekarang: {PY} tools/qc.py --fast')
     else:
         L += [f'qc: {n} {v}' for n, v in q['otomatis'].items() if v != 'lolos' and n != 'pose']
         L += [
@@ -245,7 +245,7 @@ def cek_animasi(d):
     q = qc()
     if q.get('sidik') != kode():
         return L + [
-            f'Pemeriksaan belum dijalankan untuk kode yang sekarang: {PY} tools/qc.py --cepat'
+            f'Pemeriksaan belum dijalankan untuk kode yang sekarang: {PY} tools/qc.py --fast'
         ]
     return L + [f'qc: {n} {v}' for n, v in q['otomatis'].items() if v != 'lolos']
 
@@ -260,7 +260,7 @@ def cek_suara(d):
             f'final.wav {durasi("final.wav"):.1f} detik, filmnya {T:.1f} detik. Ulangi audio.py dan tools/mix.py'
         )
     if not Path('subs.txt').exists():
-        return L + [f'subs.txt belum ada: {PY} tools/subs.py --draf']
+        return L + [f'subs.txt belum ada: {PY} tools/subs.py --draft']
     B = baris_subs()
     W = data('web/subs.json') if Path('web/subs.json').exists() else []
     if (
@@ -288,7 +288,7 @@ def cek_cek(d):
         []
         if Path(f'output/{n}-thumbnail.png').exists()
         else [
-            f'Thumbnail belum ada: node tools/render.mjs --adegan THUMB --ukuran penuh && {PY} tools/thumb.py'
+            f'Thumbnail belum ada: node tools/render.mjs --scene THUMB --size full && {PY} tools/thumb.py'
         ]
     )
 
@@ -310,7 +310,7 @@ TAHAP = {
         ['main-character', 'characters'],
         ['accessories-1.jpg', 'wrong-vs-right.jpg'],
         [
-            f'Jawabannya "terserah": {PY} tools/character.py --acak, lalu gambar tiga PILIHAN dari bahan itu.',
+            f'Jawabannya "terserah": {PY} tools/character.py --random, lalu gambar tiga PILIHAN dari bahan itu.',
             'Tulis main-character.js: rambut atau kepala, baju, dan ciri khasnya digambar sendiri.',
             f'{PY} tools/character.py, buka lembarnya, bandingkan dengan prompt, perbaiki, ulangi.',
         ],
@@ -346,7 +346,7 @@ TAHAP = {
         [
             'Pelajari web/story.js templat dan assets/examples/excavation/story.js di folder skill.',
             "Tulis web/story.js, web/world.js, cast.js, dan board.json untuk film ini. Tokoh utamanya: import { UTAMA } from './toon.js'.",
-            f'node tools/build.mjs && {PY} tools/storyboard.py && {PY} tools/qc.py --cepat',
+            f'node tools/build.mjs && {PY} tools/storyboard.py && {PY} tools/qc.py --fast',
             'Buka semua gambar di output/storyboard satu per satu, bandingkan dengan acuan, perbaiki, ulangi.',
         ],
         [
@@ -362,8 +362,8 @@ TAHAP = {
         ['camera-motion', 'characters'],
         ['wrong-vs-right.jpg'],
         [
-            'Kerjakan per kelompok shot di bawah ini, jangan seluruh film sekaligus. Tiap kelompok: tulis geraknya, build.mjs, qc.py --cepat, render, sheet.py, lihat, perbaiki.',
-            f'Sesudah semua kelompok selesai: {PY} tools/qc.py --cepat',
+            'Kerjakan per kelompok shot di bawah ini, jangan seluruh film sekaligus. Tiap kelompok: tulis geraknya, build.mjs, qc.py --fast, render, sheet.py, lihat, perbaiki.',
+            f'Sesudah semua kelompok selesai: {PY} tools/qc.py --fast',
         ],
         [
             'Tiap aksi punya ancang-ancang, aksi, kelewatan, dan reda. Kamera bergerak karena ada alasannya.',
@@ -379,7 +379,7 @@ TAHAP = {
         [],
         [
             f'Tulis audio.py, lalu {PY} audio.py && {PY} tools/mix.py',
-            f'Hapus subs.txt templat, lalu {PY} tools/subs.py --draf',
+            f'Hapus subs.txt templat, lalu {PY} tools/subs.py --draft',
             f'Tandai kata kunci dengan *bintang*, lalu {PY} tools/subs.py',
         ],
         ['Campuran selalu lewat mix.py. Volume tidak diatur dengan cara lain.'],
@@ -394,7 +394,7 @@ TAHAP = {
             f'{PY} tools/qc.py',
             'Buka SEMUA check/qc/lihat-*.jpg, lalu isi check/review.md per shot dengan apa yang benar-benar kelihatan.',
             'Perbaiki yang cacat, ulangi qc.py sampai bersih.',
-            f'Isi thumb.json, lalu node tools/render.mjs --adegan THUMB --ukuran penuh && {PY} tools/thumb.py',
+            f'Isi thumb.json, lalu node tools/render.mjs --scene THUMB --size full && {PY} tools/thumb.py',
         ],
         ['review.md tidak diisi tanpa membuka gambarnya, dan tidak diisi dengan skrip.'],
         cek_cek,
@@ -406,9 +406,9 @@ TAHAP = {
         [],
         [
             'Di komputer pemilik film: node tools/render.mjs',
-            f'Di awan tanpa GPU: {PY} tools/pack.py --uji, lalu kirim ZIP dan cara merendernya (SKILL.md, tahap 7).',
+            f'Di awan tanpa GPU: {PY} tools/pack.py --test, lalu kirim ZIP dan cara merendernya (SKILL.md, tahap 7).',
         ],
-        ['--paksa hanya kalau pemilik film sendiri yang memintanya.'],
+        ['--force hanya kalau pemilik film sendiri yang memintanya.'],
         cek_kirim,
         (),
     ),
@@ -443,7 +443,7 @@ def belum(n):
             ]
         if p.get('contoh') and p['contoh'] != sidik('web/story.js') and n == 'cek':
             return [
-                'Ini salinan film contoh, bukan film baru. Film baru dibuat dengan start.py tanpa --dari, supaya karakternya milik pemilik film'
+                'Ini salinan film contoh, bukan film baru. Film baru dibuat dengan start.py tanpa --from, supaya karakternya milik pemilik film'
             ]
         return []
     d = baca()
@@ -541,7 +541,7 @@ def tampil(d):
         for i in range(0, len(s), 6):
             g = s[i : i + 6]
             print(
-                f'     {" ".join(x["id"] for x in g)}: node tools/render.mjs --cek {g[0]["a"]}-{g[-1]["b"]} --langkah 3 --tajam'
+                f'     {" ".join(x["id"] for x in g)}: node tools/render.mjs --check {g[0]["a"]}-{g[-1]["b"]} --step 3 --sharp'
             )
     print('Aturan:')
     [print(f'  - {x}') for x in J]
@@ -578,8 +578,8 @@ def main():
         print(f'''Belum ada proyek di folder ini. Urutannya:
   1. {PY} "{S / 'scripts/setup.py'}"
   2. Balasan pertama: kirim formulir karakter di bawah. Belum ada ide? Sertakan 8 ide bernomor di atasnya, tandai 2 yang terkuat. BERHENTI, tunggu jawabannya.
-  3. Sesudah dijawab: {PY} "{S / 'scripts/start.py'}" ~/film/judul-film --judul "Judul Film" --karakter "jawaban formulirnya kata demi kata"
-     Ia melampirkan main-character.js dari film sebelumnya: ganti --karakter dengan --tokoh main-character.js
+  3. Sesudah dijawab: {PY} "{S / 'scripts/start.py'}" ~/film/judul-film --title "Judul Film" --character "jawaban formulirnya kata demi kata"
+     Ia melampirkan main-character.js dari film sebelumnya: ganti --character dengan --actor main-character.js
   4. cd ke folder itu, lalu {PY} tools/flow.py
 
 {PESAN}''')

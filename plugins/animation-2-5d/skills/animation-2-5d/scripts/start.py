@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Buat folder proyek film baru dari skill ini.
-  python3 scripts/start.py FOLDER --judul "Judul Film" --karakter "jawaban formulir karakter, kata demi kata"    film baru
-  python3 scripts/start.py FOLDER --judul "..." --tokoh main-character.js   pakai tokoh utama dari film sebelumnya
-  python3 scripts/start.py FOLDER --dari excavation               salinan contoh film lengkap
+  python3 scripts/start.py FOLDER --title "Judul Film" --character "jawaban formulir karakter, kata demi kata"    film baru
+  python3 scripts/start.py FOLDER --title "..." --actor main-character.js   pakai tokoh utama dari film sebelumnya
+  python3 scripts/start.py FOLDER --from excavation                         salinan contoh film lengkap
 Isi proyek berdiri sendiri: mesin, pustaka tokoh, alat, dan berkas film. Folder skill tidak pernah diubah."""
 
 import argparse
@@ -18,10 +18,10 @@ SKILL = Path(__file__).resolve().parent.parent
 A = SKILL / 'assets'
 ap = argparse.ArgumentParser()
 ap.add_argument('folder')
-ap.add_argument('--judul')
-ap.add_argument('--dari', default='template')
-ap.add_argument('--tokoh')
-ap.add_argument('--karakter')
+ap.add_argument('--title', dest='judul')
+ap.add_argument('--from', dest='dari', default='template')
+ap.add_argument('--actor', dest='tokoh')
+ap.add_argument('--character', dest='karakter')
 a = ap.parse_args()
 P = Path(a.folder).expanduser().resolve()
 asal = A / 'template' if a.dari == 'template' else A / 'examples' / a.dari
@@ -32,13 +32,13 @@ if not asal.is_dir():
     )
 T = Path(a.tokoh).expanduser().resolve() if a.tokoh else None
 if T and (a.dari != 'template' or not T.is_file()):
-    sys.exit(f'--tokoh harus berkas main-character.js yang ada, dan hanya untuk film baru: {T}')
+    sys.exit(f'--actor harus berkas main-character.js yang ada, dan hanya untuk film baru: {T}')
 if T and not all(f'export const {n}' in T.read_text(encoding='utf-8') for n in ('UTAMA', 'PROFIL')):
     sys.exit(
         f'{T} bukan main-character.js yang lengkap (UTAMA dan PROFIL). Yang lama (.txt) disalin dulu ke bentuk baru: references/main-character.md'
     )
 if a.karakter is not None and len(a.karakter.strip()) < 3:
-    sys.exit('--karakter diisi jawaban pemilik film, kata demi kata')
+    sys.exit('--character diisi jawaban pemilik film, kata demi kata')
 if (P / 'web').exists():
     sys.exit(f'{P} sudah berisi proyek. Pilih folder lain.')
 shutil.copytree(A / 'web', P / 'web', dirs_exist_ok=True)
@@ -150,6 +150,6 @@ print(
     + (
         'python3 tools/flow.py'
         if a.dari == 'template'
-        else 'node tools/build.mjs && node tools/render.mjs --cek 0,40,90'
+        else 'node tools/build.mjs && node tools/render.mjs --check 0,40,90'
     )
 )

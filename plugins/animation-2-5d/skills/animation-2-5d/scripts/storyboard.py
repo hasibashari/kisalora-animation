@@ -2,7 +2,7 @@
 """Lembar storyboard dari board.json + story.js. Jalankan dari folder proyek:
   python3 tools/storyboard.py                 render panel lalu susun semua lembar
   python3 tools/storyboard.py --shot 2A,5C    render ulang panel itu saja
-  python3 tools/storyboard.py --susun         susun ulang tanpa render (kalau hanya teksnya yang berubah)
+  python3 tools/storyboard.py --layout        susun ulang tanpa render (kalau hanya teksnya yang berubah)
 board.json:
 {"pemeran": [["KAMU", "Kamu", "Kaos garis, kolor, sandal jepit"]],        nama adegan di story.js (lain), nama tokoh, keterangan
  "panel":   [["1A", "\\"Gara-gara kamu,\\"", "GARA-GARA / *KAMU*", "Apa yang terlihat.", "Kamera.", "Bunyi.", 0.6]]}
@@ -42,14 +42,14 @@ fr = {
     p[0]: round(S[p[0]]['a'] + (S[p[0]]['b'] - S[p[0]]['a']) * (p[6] if len(p) > 6 else 0.55))
     for p in P
 }
-if '--susun' not in A:
+if '--layout' not in A:
     pilih = A[A.index('--shot') + 1].upper().split(',') if '--shot' in A else None
     L = [str(f) for i, f in fr.items() if not pilih or i in pilih]
     N = [c[0] for c in C if not pilih or c[0] in pilih]
     q = (
-        ['node', 'tools/render.mjs', '--polos', '--ke', str(D)]
-        + (['--cek', ','.join(L)] if L else [])
-        + (['--adegan', ','.join(N)] if N else [])
+        ['node', 'tools/render.mjs', '--plain', '--out', str(D)]
+        + (['--check', ','.join(L)] if L else [])
+        + (['--scene', ','.join(N)] if N else [])
     )
     r = subprocess.run(q)
     r.returncode and sys.exit(1)
@@ -136,7 +136,7 @@ K.write_text(
     json.dumps(
         {
             'kode': kode()
-            if '--susun' not in A
+            if '--layout' not in A
             else (json.loads(K.read_text()) if K.exists() else {}).get('kode'),
             'papan': sidik('board.json'),
         }

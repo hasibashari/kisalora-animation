@@ -13,7 +13,7 @@ Ditulis di `subs.txt`, ditanam langsung ke video (satu video saja, supaya render
 - Huruf 104 px, putih `#ffffff` / kuning `#FFD92E`, garis 27 px `#14101c`, bayangan turun 9 px, muncul memantul 0,14 detik. Semua sudah diatur di `render.html`.
 
 ## Thumbnail
-Adegan khusus `THUMB` di `lain`, bukan potongan frame film. Render `--adegan THUMB --ukuran penuh`, atur judul di `thumb.json`, jalankan `thumb.py`, lalu lihat `check/thumb-crops.jpg`.
+Adegan khusus `THUMB` di `lain`, bukan potongan frame film. Render `--scene THUMB --size full`, atur judul di `thumb.json`, jalankan `thumb.py`, lalu lihat `check/thumb-crops.jpg`.
 - Satu situasi yang bikin bertanya, bukan rangkuman. Muka tokoh utama besar dengan emosi kuat, dan satu keanehan yang jelas.
 - Semua yang penting di kotak tengah 1080 x 1080 (y 420-1500). Instagram di laptop memotong atas dan bawah; judul yang terlalu tinggi pernah terpotong. Di atasnya cukup langit atau bangunan.
 - Judul 2 baris, 2-3 kata per baris: baris pertama putih, baris kedua kuning. Lilita, garis tebal gelap, miring 2 derajat.
