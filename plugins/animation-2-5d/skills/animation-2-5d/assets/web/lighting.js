@@ -1,6 +1,7 @@
 // lighting.js: preset cahaya dan langit. Angka-angka ini yang membuat gaya filmnya; ubah lewat salinan, bukan di sini.
 // az arah matahari (derajat, 90 = dari +z ke arah kamera), el tinggi matahari, sky/ground/hemi cahaya langit, sun/sunI matahari, fog/fogD kabut,
 // top/hor warna langit atas/kaki langit, awC/awS awan terang/teduh, cov tutupan awan (kecil = penuh), env pantulan langit, ex/sat/con/vig grading dunia, kx terang kartu karakter, bay setengah lebar bayangan (m)
+// rim cahaya tepi benda 3D 0..1.5 (0 = mati), rimC warnanya (bawaan warna matahari), rimW lebarnya (px di 1080, bawaan 12), rimA [x, y] arah datangnya di layar (bawaan arah matahari)
 /** siang cerah, dasar semua film */
 export const SIANG = {
   az: 132,
@@ -24,6 +25,7 @@ export const SIANG = {
   vig: 0.3,
   kx: 0.56,
   bay: 11,
+  rim: 0.35,
 };
 /** siang sepi: lebih pucat dan miring */
 export const SEPI = { ...SIANG, sat: 0.86, az: 150, el: 40, sun: '#ffe6c0', hor: '#e2e4dc' };
@@ -50,6 +52,7 @@ export const MAGHRIB = {
   vig: 0.4,
   kx: 0.92,
   bay: 11,
+  rim: 0.6,
 };
 /** setelah matahari turun, muka orang tetap terbaca */
 export const SORE = { ...MAGHRIB, ex: 0.8, kx: 0.88 };
@@ -76,6 +79,7 @@ export const PAGI = {
   ex: 0.82,
   sat: 1.03,
   kx: 0.58,
+  rim: 0.5,
 };
 /** mendung dan hujan */
 export const MENDUNG = {
@@ -100,6 +104,8 @@ export const MENDUNG = {
   con: 0.32,
   vig: 0.38,
   kx: 0.86,
+  rim: 0.25,
+  rimC: '#e3ecf6',
 };
 /** dalam ruangan siang hari: matahari masuk dari jendela kiri (set ruangan) */
 export const DALAM = {
@@ -120,6 +126,7 @@ export const DALAM = {
   vig: 0.34,
   kx: 0.95,
   bay: 6,
+  rim: 0.3,
 };
 /** malam: cahaya bulan biru. Wajib ditemani world.malam 1.3 (lampu toko) dan 1-3 titik lampu hangat */
 export const MALAM = {
@@ -144,6 +151,8 @@ export const MALAM = {
   con: 0.3,
   vig: 0.46,
   kx: 1.05,
+  rim: 0.8,
+  rimC: '#9dbcff',
 };
 // ---------- cahaya istimewa: lantai memantul, udara bercahaya, lampu berpendar. Render-nya kira-kira dua kali lebih lama, jadi untuk 3-6 shot penting saja ----------
 // mutu = { basah, genang, licin, sinar, pendar, neon, env, lantai } dijelaskan di references/style.md, bagian "Shot istimewa"
@@ -156,6 +165,7 @@ export const SORE_BASAH = {
   sunI: 5.2,
   fogD: 0.008,
   bay: 15,
+  rim: 1,
   mutu: { basah: 1, genang: 0.9, sinar: 1, pendar: 1, neon: 0.25, env: 1.15 },
 };
 /** pagi habis hujan: udara hangat, genangan memantulkan langit */
@@ -177,6 +187,7 @@ export const MALAM_NEON = {
   bay: 13,
   hemi: 0.75,
   kx: 1.85,
+  rim: 1.25,
   mutu: { basah: 1, genang: 0.85, sinar: 1, pendar: 1, neon: 3.4, env: 1.3 },
 };
 /** dalam ruangan dengan lantai mengilap dan sinar jendela yang kelihatan di udara (set ruangan) */

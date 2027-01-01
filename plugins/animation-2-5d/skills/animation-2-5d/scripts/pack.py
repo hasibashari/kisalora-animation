@@ -80,7 +80,8 @@ Yang dibutuhkan: Node 18+, ffmpeg, dan Google Chrome. Tidak perlu npm install.
 
 Pilihan lain:
    node render.mjs --shot 6A,12C   render ulang shot itu saja
-   node render.mjs --windows 2     kurangi Chrome kalau laptop terasa berat (bawaan 3)
+   node render.mjs --lite          kira-kira dua kali lebih cepat, sedikit kurang tajam
+   node render.mjs --windows 1     kurangi Chrome kalau laptop terasa berat (bawaan 2)
 
 Kalau terputus, jalankan lagi perintah yang sama. Frame yang sudah jadi tidak diulang.
 Folder "frame" dan "frame-preview" boleh dihapus setelah videonya jadi.

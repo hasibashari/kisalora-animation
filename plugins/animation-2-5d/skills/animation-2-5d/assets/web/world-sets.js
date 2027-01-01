@@ -2106,6 +2106,7 @@ export function ruangan(A, o = {}) {
     tembok = (c, a) =>
       new THREE.MeshStandardMaterial({
         roughness: 0.92,
+        roughnessMap: TX.plester_r,
         normalMap: TX.plester_n,
         normalScale: new THREE.Vector2(0.55, 0.55),
         map: ul(

@@ -69,6 +69,10 @@ Laporkan apa adanya: apa yang dicek, apa yang belum bisa dicek di sini (misalnya
 | Lantai basah tapi tidak memantul | kamera terlalu tinggi, `genang` terlalu kecil, atau lantainya buatan sendiri tanpa `userData.lantai` |
 | Gambar pucat seperti berkabut | `mutu.sinar` atau `fogD` terlalu besar |
 | Gambar kabur saat fokus berpindah | tambahkan `bl: 1` di adegannya |
+| Orang atau kendaraan yang dikejar kamera ikut kabur | ada `bl` di adegannya. Hapus; `bl` hanya untuk kamera yang diam |
+| Mobil siang hari memantulkan warna polos | isi `light.potret` dengan titik di dekat mobilnya |
+| Aspal atau bata berbintik putih, atau ada pita bergaris di tempat teduh | peta kasar (`_r.jpg`) buatan sendiri terlalu licin. Buat lewat `textures.py`: paling licin 0,42, dan untuk bahan berbutir kontrasnya 0,075 |
+| Pinggir benda seperti stiker | `light.rim` terlalu besar, turunkan ke 0,3-0,8 |
 | Bayangan patah di tepi | `light.bay` terlalu kecil atau `sh` jauh dari adegan |
 | Semua buram | `foc` bukan di tokoh, atau `ap` terlalu besar untuk shot lebar |
 | Balon atau tulisan bunyi terpotong | di luar bingkai: setengah lebar 0,21 d, setengah tinggi 0,38 d dari titik lihat |

@@ -29,7 +29,7 @@ Kalau mesin memang harus diperbaiki, ubah di proyek itu saja dan bandingkan bebe
   world: { p: LOK },           // properti yang tampil
   sh: [0.8, 0, 0],             // pusat daerah bayangan. Lebarnya light.bay (bawaan 11 m, drone 20-30)
   light: { sat: 0.9 },         // opsional: sebagian = menimpa preset dasar, preset utuh = mengganti
-  bl: 1,                       // opsional: fokusnya pindah dari satu benda ke benda lain (foc bergerak) sementara kameranya diam; tanpa ini gambarnya ikut kabur
+  bl: 1,                       // opsional: fokusnya pindah dari satu benda ke benda lain (foc bergerak) sementara kameranya diam; tanpa ini gambarnya ikut kabur. JANGAN dipakai kalau kameranya mengejar orang atau kendaraan: orangnya yang jadi kabur
   shake: kick(s, 5.1, 0.01),   // opsional: getar kamera
   hand: 1,                     // opsional: goyang tangan. 0 terkunci, 1 bawaan, 1.3 tegang
 })
@@ -68,7 +68,7 @@ Kartu cuma menoleh kiri-kanan ke kamera, jadi kamera yang menukik lebih dari 45 
 Properti buatan sendiri membaca kunci buatan sendiri lewat `tiap((s) => ...)` di `world.js` (contoh: `hujan` di templat).
 
 ## Cahaya
-`SIANG` (dasar), `PAGI`, `SEPI`, `MENDUNG`, `MAGHRIB`, `SORE`, `PETANG`, `MALAM`, dan `DALAM` untuk set `ruangan`. Lihat `assets/reference-images/lighting.jpg` dan `locations.jpg`. Ruangan malam hari: `{ ...DALAM, sunI: 0.6, sky: '#8a94d0', hemi: 0.9, kx: 0.95, titik: [satu lampu hangat di dekat plafon] }`. Perpindahan waktu: `light: mixL(SIANG, PETANG, u)`. Lampu: `light: { ...MALAM, titik: [{ c: '#ffdfb0', i: 14, p: [x, y, z], d: 9 }] }`, paling banyak 4 titik. `kx` = terang kartu tokoh; kalau muka gelap naikkan `kx`, bukan matahari.
+`SIANG` (dasar), `PAGI`, `SEPI`, `MENDUNG`, `MAGHRIB`, `SORE`, `PETANG`, `MALAM`, dan `DALAM` untuk set `ruangan`. Lihat `assets/reference-images/lighting.jpg` dan `locations.jpg`. Ruangan malam hari: `{ ...DALAM, sunI: 0.6, sky: '#8a94d0', hemi: 0.9, kx: 0.95, titik: [satu lampu hangat di dekat plafon] }`. Perpindahan waktu: `light: mixL(SIANG, PETANG, u)`. Lampu: `light: { ...MALAM, titik: [{ c: '#ffdfb0', i: 14, p: [x, y, z], d: 9 }] }`, paling banyak 4 titik. `kx` = terang kartu tokoh; kalau muka gelap naikkan `kx`, bukan matahari. `rim`, `rimC`, `rimW`, `rimA` = cahaya tepi benda 3D, `potret: [x, y, z]` = bodi mengilap memantulkan tempat sebenarnya; artinya di `style.md`, bagian "Bahan dan cahaya tepi".
 
 **Shot istimewa** (`SORE_BASAH`, `PAGI_BASAH`, `HUJAN`, `MALAM_NEON`, `DALAM_KILAP`): lantai memantul, udara bercahaya, lampu berpendar. Menyala lewat `light: { ..., mutu: { basah, genang, geser, licin, sinar, pendar, neon, env, lantai } }`; arti dan kisarannya di `style.md`, bagian "Shot istimewa". `mixL` ikut mencampur `mutu`, jadi jalan bisa pelan-pelan basah. Pantulan sekitar diambil dari frame pertama shot itu. Yang memantul hanya lantai datar bawaan set (jalan, trotoar, gang kampung, ubin `ruangan`); lantai ubin buatan sendiri ikut memantul kalau diberi `bahan.userData.lantai = 1`.
 
@@ -95,13 +95,15 @@ export const { SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } = film
 |---|---|
 | `node tools/build.mjs` | wajib setiap habis mengubah kode: gabung, cek sintaks, hitung semua frame, tangkap salah ketik pose/ekspresi/perlengkapan |
 | `node tools/render.mjs --check 12,40,88-120 [--step 3] [--size full]` | gambar contoh ke `check/` |
-| tambah `--sharp` | tanpa blur gerak, untuk memeriksa tangan dan muka di tengah gerakan |
+| `--size hd` | persis mutu video akhir: dihitung 1620 x 2880 lalu diperkecil ke 1080 x 1920. Untuk thumbnail dan memeriksa tekstur dari dekat |
+| tambah `--sharp` | tanpa blur gerak, untuk memeriksa tangan dan muka di tengah gerakan. Lihat juga beberapa frame TANPA ini, supaya blur yang salah tempat ketahuan |
+| `node render.mjs --lite` | video akhir dihitung 1080 x 1920 saja: kira-kira dua kali lebih cepat, sedikit kurang tajam. Untuk laptop yang lambat |
 | `python3 tools/qc.py`, `node tools/collide.mjs 1` | gerbang mutu dan pemeriksa tabrakan (`checks.md`) |
-| `node tools/render.mjs --scene THUMB` | adegan luar film, hasil PNG |
+| `node tools/render.mjs --scene THUMB --size hd` | adegan luar film, hasil PNG |
 | `python3 tools/sheet.py check/sheet.jpg check 0-240 4` | satukan untuk dilihat |
 | `node tools/render.mjs --check --size small --plain --out check/small` lalu `python3 tools/motion.py check/small` | cek gerak seluruh film |
 
-Tanpa GPU: ukuran kecil sekitar 0,4 detik per frame, setengah 1 detik, penuh 4-8 detik. Shot dengan `mutu` kira-kira dua kali lebih lama. Render penuh sebuah film di sini makan waktu berjam-jam; itu tugas laptop pemilik film lewat ZIP.
+Tanpa GPU: ukuran kecil sekitar 0,4 detik per frame, setengah 1 detik, penuh 4-8 detik, tajam kira-kira dua kalinya. Shot dengan `mutu` kira-kira dua kali lebih lama. Render penuh sebuah film di sini makan waktu berjam-jam; itu tugas laptop pemilik film lewat ZIP.
 
 ## Batas dan jebakan
 - Kunci kartu dibuat dari isi opsinya. Bulatkan semua nilai yang bergerak dengan `q()`, kalau tidak setiap orang digambar ulang setiap frame.

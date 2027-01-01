@@ -1,6 +1,6 @@
-# Animasi 2.5D
+# Kisalora Animation 2.5D
 
-Skill AI untuk membuat animasi kartun pendek format vertikal: tokoh 2D bergaris tebal di dunia 3D. Kamu membawa ide dan suaranya, AI menulis naskah lalu mengerjakan animasinya sampai siap diunggah ke Shorts, Reels, atau TikTok.
+Plugin skill AI untuk membuat animasi kartun pendek format vertikal: tokoh 2D bergaris tebal di dunia 3D. Kamu membawa ide dan suaranya, AI menulis naskah lalu mengerjakan animasinya sampai siap diunggah ke Shorts, Reels, atau TikTok.
 
 Dibuat untuk Claude, dan bisa juga dipakai di Codex (ChatGPT), Gemini CLI, Antigravity, dan OpenCode.
 
@@ -111,7 +111,7 @@ Setiap ada film baru, ekstrak ZIP-nya, buka Terminal di folder itu, dan jalankan
 node render.mjs
 ```
 
-Videonya ada di folder `output`, tanpa watermark.
+Videonya ada di folder `output`, tanpa watermark. Kalau laptopmu lambat, pakai `node render.mjs --ringan`: kira-kira dua kali lebih cepat, gambarnya sedikit kurang tajam.
 
 ![Matahari terbenam, hujan, dan malam](images/special-shots.jpg)
 

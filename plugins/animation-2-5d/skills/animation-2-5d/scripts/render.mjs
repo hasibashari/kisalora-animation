@@ -6,7 +6,8 @@
 // Untuk mengerjakan film (gambar saja, tanpa video, selalu digambar ulang):
 //   --check 0,40,88-120   frame tertentu ke folder check/      --step 3  lompat tiap 3 frame
 //   --scene THUMB         adegan di luar film (story.js: lain) ke folder check/
-//   --size full|half|small   bawaan half        --plain  tanpa subtitle        --sharp  tanpa blur gerak (untuk memeriksa)        --out FOLDER
+//   --lite                render lebih cepat, sedikit kurang tajam (bawaannya dihitung 1620x2880 lalu diperkecil ke 1080x1920)
+//   --size hd|full|half|small   bawaan half        --plain  tanpa subtitle        --sharp  tanpa blur gerak (untuk memeriksa)        --out FOLDER
 //   --check-3d            cari benda low poly di seluruh film, tanpa menggambar. Otomatis dijalankan di setiap render; render penuh berhenti kalau masih ada (--keep untuk memaksa)
 //   --force               video akhir walau tahap flow.py belum lolos, hanya kalau pemilik film memintanya
 //   --chrome            cetak lokasi Chrome yang dipakai
@@ -121,9 +122,9 @@ if (
   );
   if (r.status) mati(r.stderr.trim().replace(/^✗ /, ''));
 } // video akhir baru sesudah lolos cek mutu
-const UK = { full: '', half: '#lo', small: '#xs' },
-  uk = cek ? arg('size') || 'half' : kecil ? 'half' : 'full';
-if (!(uk in UK)) mati('--size harus full, half, atau small');
+const UK = { hd: '#hd', full: '', half: '#lo', small: '#xs' },
+  uk = cek ? arg('size') || 'half' : kecil ? 'half' : arg('lite') ? 'full' : 'hd';
+if (!(uk in UK)) mati('--size harus hd, full, half, atau small');
 const DIR = cek
     ? path.resolve(typeof arg('out') === 'string' ? arg('out') : path.join(AKAR, 'check'))
     : path.join(AKAR, kecil ? 'frame-preview' : 'frame'),
@@ -196,7 +197,7 @@ const antre = [],
   if (q.length) antre.push(q);
 }
 const TOT = sisa.size,
-  N = Math.max(1, Math.min(8, +(arg('windows') || Math.min(3, os.cpus().length))));
+  N = Math.max(1, Math.min(8, +(arg('windows') || Math.min(uk === 'hd' ? 2 : 3, os.cpus().length))));
 // ---------- server kecil ----------
 const pegang = {},
   W = {},

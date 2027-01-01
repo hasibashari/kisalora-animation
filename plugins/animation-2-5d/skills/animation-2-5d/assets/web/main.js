@@ -1,5 +1,5 @@
 // main.js: mesin gambar. Sama untuk semua film; di sinilah gaya ditentukan (cahaya, bayangan, kartu tokoh, AO, warna, blur). Jangan diubah per film.
-// Urutan satu frame: (cermin lantai) -> dunia + kartu bercahaya -> kedalaman -> bayangan sudut (AO) -> warna akhir -> (udara + pendar) -> buram lensa -> buram gerak. Yang dalam kurung hanya untuk adegan dengan light.mutu.
+// Urutan satu frame: (cermin lantai) -> dunia + kartu bercahaya -> kedalaman -> bayangan sudut (AO) -> warna akhir (+ cahaya tepi) -> (udara + pendar) -> buram lensa -> buram gerak -> pertajam dan perkecil. Yang dalam kurung hanya untuk adegan dengan light.mutu.
 import * as GAMBAR from './toon.js';
 import { TOTAL, SHOTS, shotAt, camAt, dofAt, lightFor, actorsAt, worldAt } from './story.js';
 import { bangun, muatTekstur } from './world.js';
@@ -14,7 +14,14 @@ for (const nama in HURUF) {
 window.PERINGATAN = new Set();
 
 // ---------- layar: ukuran penuh, setengah (#lo), atau kecil (#xs) ----------
-const SK = location.hash.includes('xs') ? 1 / 4 : location.hash.includes('lo') ? 1 / 2 : 1,
+const SK = location.hash.includes('xs')
+    ? 1 / 4
+    : location.hash.includes('lo')
+      ? 1 / 2
+      : location.hash.includes('hd')
+        ? 1.5
+        : 1, // hd: dihitung 1620 x 2880 lalu diperkecil ke 1080 x 1920, jadi tekstur dan garisnya jauh lebih tajam
+  LAYAR = Math.min(SK, 1),
   LEBAR = 1080 * SK,
   TINGGI = 1920 * SK,
   rad = (d) => (d * Math.PI) / 180,
@@ -30,7 +37,7 @@ const R = new THREE.WebGLRenderer({
   antialias: false,
 });
 R.setPixelRatio(1);
-R.setSize(LEBAR, TINGGI, false);
+R.setSize(1080 * LAYAR, 1920 * LAYAR, false);
 R.toneMapping = THREE.NoToneMapping;
 R.outputColorSpace = THREE.SRGBColorSpace; // nada warna dihitung sendiri di lintasan warna
 R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -348,7 +355,8 @@ const rtDunia = sasaran(LEBAR, TINGGI, { samples: 4 }),
   rtAO = sasaran(LEBAR / 2, TINGGI / 2),
   rtWarna = sasaran(LEBAR, TINGGI),
   rtBuram = sasaran(LEBAR / 2, TINGGI / 2),
-  rtLensa = sasaran(LEBAR, TINGGI);
+  rtLensa = sasaran(LEBAR, TINGGI),
+  rtKaca = sasaran(LEBAR / 2, TINGGI / 2);
 const kotakLayar = new THREE.PlaneGeometry(2, 2),
   kameraLayar = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   nilai = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
@@ -380,6 +388,13 @@ const resolusi = new THREE.Vector2(LEBAR, TINGGI),
     vig: 0.3,
     gain: warna(),
     lift: warna('#000000'),
+    tf: new THREE.Vector2(),
+    rk: 0,
+    rw: 12,
+    ra: new THREE.Vector2(0, 1),
+    rc: warna(),
+    kc: rtKaca.texture,
+    upV: new THREE.Vector3(),
   });
 const uLensa = nilai({
     src: rtWarna.texture,
@@ -414,10 +429,14 @@ const lintasanAO = lintasan(
 );
 const lintasanWarna = lintasan(
   uWarna,
-  `uniform sampler2D col, nd, ao; uniform vec2 res; uniform float ex, sat, con, vig, kx; uniform vec3 gain, lift; varying vec2 vUv;
+  `uniform sampler2D col, nd, ao; uniform vec2 res; uniform sampler2D kc; uniform float ex, sat, con, vig, kx, rk, rw; uniform vec2 tf, ra; uniform vec3 upV; uniform vec3 gain, lift, rc; varying vec2 vUv;
   vec3 film(vec3 x){ x = max(vec3(0.), x); return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+  // cahaya tepi (rim light): Fresnel menurut arah permukaan, hanya di pinggir benda yang di belakangnya kosong atau jauh. Lantai dan tembok yang miring terhadap kamera jadi tidak ikut menyala, tepi trotoar dan meja cuma sedikit
+  float tepi(vec4 N, float d){ vec3 n = N.rgb*2. - 1., v = normalize(vec3((1. - vUv*2.)*tf, 1.)); float w = rw*clamp(7./d, .22, 1.), e = 0.; float dl = max(2.5, w*.3); vec4 I = texture2D(nd, vUv - ra*dl/res); if (I.a <= 0. || I.a > d*1.05) return 0.; float lr = (1./d - 1./I.a)/dl; /* kemiringan permukaan: jalan dan tembok yang menjauh diteruskan lurus, yang dihitung pinggir hanya yang lebih jauh dari terusannya */ /* kabel dan ranting setipis rambut tidak ikut, supaya tidak berkedip */ for (int k = -1; k <= 1; k++) { float m = 0.; vec2 sisi = vec2(-ra.y, ra.x)*float(k)*1.6; for (int i = 1; i <= 7; i++) { float f = (float(i) + float(k)/3.)/7.33; float s = texture2D(nd, vUv + (ra*w*f + sisi)/res).a; s = s <= 0. ? 400. : s; float bidang = max(d, 1./max(1./d + lr*w*f, 1e-4)); m = max(m, smoothstep(.06, .16, (s - bidang)/d)*(1. - f*.92)); } e += m/3.; } /* tiga garis sejajar supaya pinggirnya halus, tidak bergerigi */
+    float kaca = 0.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) kaca += texture2D(kc, vUv + vec2(x, y)*2.5/res).r; /* dirata-rata supaya karet kaca tidak putus-putus */
+    vec4 J = texture2D(nd, vUv - ra*dl*2.6/res); vec3 nI = normalize(I.rgb*2. - 1.), nJ = normalize(J.rgb*2. - 1.); /* permukaan datar menghadap atas (trotoar, meja): sudut tumpulnya yang cuma selebar rambut ikut diredam */ vec3 nh = n*2.; for (int k = 0; k < 8; k++) { float t = float(k)*.7854; vec4 q = texture2D(nd, vUv + vec2(cos(t), sin(t))*(k%2 == 0 ? 1.5 : 2.6)/res); if (abs(q.a - d) < d*.04) nh += q.rgb*2. - 1.; } nh = normalize(nh); /* arah permukaan dirata-rata: sambungan dua lis tidak jadi garis titik-titik */ float fr = pow(1. - clamp(dot(nh, v), 0., 1.), 2.2), daun = abs(N.r - .5) + abs(N.g - 1.) + abs(N.b - .5) < .02 ? .3 : 1.; return e*mix(.16, 1., fr)*smoothstep(-.35, .35, dot(nh.xy, ra) + .12)*mix(1., .07, max(smoothstep(.94, .99, dot(nI, upV))*smoothstep(.998, .9998, dot(nI, nJ)), smoothstep(.94, .99, dot(n, upV))*smoothstep(.998, .9998, max(dot(n, nI), dot(n, nJ)))))*daun*clamp(22./d, 0., 1.)*(1. - kaca/9.); }
   void main(){ vec3 c = texture2D(col, vUv).rgb; vec4 N0 = texture2D(nd, vUv); bool kar = N0.a > 0. && dot(N0.rgb,N0.rgb) < .01; float d = N0.a, a = 0., w = 0.; for (int y=-2;y<=2;y++) for (int x=-2;x<=2;x++){ vec2 q = vUv + vec2(x,y)*2./res; float e = texture2D(nd, q).a, k = exp(-abs(e-d)/(d*.03+.01)); a += texture2D(ao, q).r*k; w += k; } a = w > 0. ? a/w : 1.; c *= mix(vec3(1.), mix(vec3(.20,.13,.17), vec3(1.), a), .92);
-    if (kar) { c *= gain*kx; c = c/(1. + max(vec3(0.), c-1.)*.85); } else c = film(c*ex*gain); float l = dot(c, vec3(.2126,.7152,.0722)); if (!kar) { c = mix(vec3(l), c, sat); c = mix(c, c*c*(3.-2.*c), con); c = mix(c, c*vec3(.96,.985,1.04), (1.-smoothstep(0.,.38,l))*.35); c = mix(c, c*vec3(1.03,1.,.96), smoothstep(.5,1.,l)*.3); } c += lift; vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.8), q*vec2(1.,.8))*2.2; gl_FragColor = vec4(max(c, 0.),1.); }`
+    if (kar) { c *= gain*kx; c = c/(1. + max(vec3(0.), c-1.)*.85); } else { if (rk > 0. && d > 0.) c += rc*mix(vec3(1.), c/(max(c.r, max(c.g, c.b)) + .001), .45)*tepi(N0, d)*rk*2.1/max(ex, .3); c = film(c*ex*gain); } float l = dot(c, vec3(.2126,.7152,.0722)); if (!kar) { c = mix(vec3(l), c, sat); c = mix(c, c*c*(3.-2.*c), con); } c += lift; vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.8), q*vec2(1.,.8))*2.2; gl_FragColor = vec4(max(c, 0.),1.); }`
 );
 const GRAIN_DITHER = `float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   vec3 grainDither(vec3 c, vec2 fc, float fr){ float n1 = hash12(fc + fract(fr * .6180339) * 197.), n2 = hash12(fc + fract(fr * .3819660) * 313. + 17.), l = dot(c, vec3(.2126,.7152,.0722)); return max(c + (n1 - .5) * .018 * (4. * l * (1. - l)) + (n1 + n2 - 1.) / 255., 0.); }`;
@@ -536,6 +555,58 @@ for (const m of LANTAI) {
   };
   m.needsUpdate = true;
 }
+// ---------- bekas pakai: benda polos (cat, plastik, logam, karet) tidak lagi sekilap rata. Ada usapan, debu tipis, baret halus, dan sidik jari yang baru kelihatan waktu kena kilau ----------
+// Dipetakan dari ruang benda (meter), jadi tidak butuh UV dan tidak bergeser waktu bendanya bergerak. Matikan per bahan: S('', warna, r, { gosok: 0 }); lebih kusam: { gosok: 1 }
+const BEKAS = new Set();
+panggung.traverse((o) => {
+  for (const m of o.isMesh ? [].concat(o.material) : [])
+    if (
+      m &&
+      m.isMeshStandardMaterial &&
+      !m.map &&
+      !m.roughnessMap &&
+      (!m.vertexColors || m.clearcoat > 0.5) &&
+      !m.transparent &&
+      !LANTAI.has(m) &&
+      m.userData.gosok !== 0 &&
+      (m.userData.gosok ||
+        (m.roughness >= 0.08 && m.roughness <= 0.8 && m.emissive.getHex() === 0))
+    )
+      BEKAS.add(m);
+});
+for (const m of BEKAS) {
+  const lama = m.onBeforeCompile,
+    kunci = m.customProgramCacheKey(),
+    u = { bekasT: { value: TX.bekas }, bekasK: { value: m.userData.gosok ?? 0.5 } };
+  m.onBeforeCompile = (h, r) => {
+    lama.call(m, h, r);
+    Object.assign(h.uniforms, u);
+    h.vertexShader =
+      'varying vec3 vBP, vBN;\n' +
+      h.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n vBP = position*vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz)); vBN = normal;'
+      );
+    h.fragmentShader =
+      'varying vec3 vBP, vBN; uniform sampler2D bekasT; uniform float bekasK; vec2 bekasV;\n' +
+      h.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+      { vec3 b = pow(abs(normalize(vBN)), vec3(4.)); b /= b.x + b.y + b.z; vec3 p = vBP*1.15, q = vBP*2.7 + .37; bekasV.x = texture2D(bekasT, p.zy).r*b.x + texture2D(bekasT, p.xz).r*b.y + texture2D(bekasT, p.xy).r*b.z; bekasV.y = (texture2D(bekasT, q.zy).g*b.x + texture2D(bekasT, q.xz).g*b.y + texture2D(bekasT, q.xy).g*b.z)*smoothstep(.42, .66, bekasV.x);
+      roughnessFactor = clamp(roughnessFactor*(1. + bekasK*(bekasV.x - .5)*1.7) + bekasK*bekasV.y*.34, .03, 1.); }`
+        )
+        .replace(
+          '#include <lights_physical_fragment>',
+          `#include <lights_physical_fragment>
+      #ifdef USE_CLEARCOAT
+        material.clearcoatRoughness = clamp(material.clearcoatRoughness + bekasK*(max(bekasV.x - .5, 0.)*.20 + bekasV.y*.22), .0525, 1.);
+      #endif`
+        );
+  };
+  m.customProgramCacheKey = () => kunci + '|bekas';
+  m.needsUpdate = true;
+}
 const kamCermin = new THREE.PerspectiveCamera(),
   bidangP = new THREE.Plane(new V3(0, 1, 0), 0),
   biasM = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
@@ -564,7 +635,7 @@ const cermin = (h, rt, M, ke) => {
   langit.position.copy(kamera.position);
   arahSurya.value.copy(ke).transformDirection(kamera.matrixWorldInverse);
 };
-const rtK = new THREE.WebGLCubeRenderTarget(256, {
+const rtK = new THREE.WebGLCubeRenderTarget(512, {
     type: THREE.HalfFloatType,
     generateMipmaps: true,
     minFilter: THREE.LinearMipmapLinearFilter,
@@ -574,10 +645,19 @@ let kunciK = '',
   envK = null;
 panggung.add(kamK);
 /** potret keliling dari tengah adegan, dipakai sebagai cahaya pantulan semua benda. Selalu dari frame pertama shot, supaya sama di urutan render mana pun */
-const lingkungan = (p, kunci) => {
+const lingkungan = (p, lepas, kunci) => {
   if (kunci === kunciK) return;
   kunciK = kunci;
-  const v = kartu.map((k) => [k.badan.visible, k.noda.visible]);
+  const v = kartu.map((k) => [k.badan.visible, k.noda.visible]),
+    dekat = Object.values(DUNIA.P).filter(
+      (g) =>
+        g.visible &&
+        (g.userData.tanpaPotret ||
+          (lepas && Math.hypot(g.position.x - p.x, g.position.z - p.z) < 2.6))
+    ); // benda di titik potretnya sendiri disembunyikan sebentar, supaya bodinya tidak memantulkan dirinya
+  dekat.forEach((g) => {
+    g.visible = false;
+  });
   kartu.forEach((k) => k.sembunyi());
   kamK.position.copy(p);
   langit.position.copy(p);
@@ -585,6 +665,9 @@ const lingkungan = (p, kunci) => {
   langit.position.copy(kamera.position);
   kartu.forEach((k, i) => {
     [k.badan.visible, k.noda.visible] = v[i];
+  });
+  dekat.forEach((g) => {
+    g.visible = true;
   });
   envK?.dispose();
   envK = pantul.alat.fromCubemap(rtK.texture);
@@ -654,6 +737,14 @@ const lintasanTambah = lintasan(
   `uniform sampler2D src, nd, vol, b0, b1, b2; uniform float pendar, ex; varying vec2 vUv; void main(){ vec3 c = texture2D(src, vUv).rgb, v = texture2D(vol, vUv).rgb*ex, b = (texture2D(b0, vUv).rgb*.40 + texture2D(b1, vUv).rgb*.34 + texture2D(b2, vUv).rgb*.36)*pendar; v = v/(1. + v*.55); b = b/(1. + b*.5); c = 1. - (1. - min(c, vec3(1.)))*(1. - min(v, vec3(.96))); c = 1. - (1. - c)*(1. - min(b, vec3(.96))); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(c, c*vec3(.95, 1., 1.07), (1. - smoothstep(0., .35, l))*.35); c = mix(c, c*vec3(1.04, 1.0, .95), smoothstep(.45, 1., l)*.3); gl_FragColor = vec4(c, 1.); }`
 );
 
+// ---------- lintasan terakhir: perkecil dari ukuran hitung ke ukuran video (saringan Lanczos) dan pertajam detail halus tanpa lingkaran putih ----------
+const rtLayar = sasaran(LEBAR, TINGGI), uTajam = nilai({ src: rtLayar.texture, us: new THREE.Vector2(LEBAR, TINGGI), uk: new THREE.Vector2(1080 * LAYAR, 1920 * LAYAR), kuat: 0.75 });
+const lintasanTajam = lintasan(uTajam, `uniform sampler2D src; uniform vec2 us, uk; uniform float kuat; varying vec2 vUv;
+  float lz(float x){ x = abs(x); if (x < 1e-4) return 1.; if (x >= 2.) return 0.; float a = 3.14159265*x; return 2.*sin(a)*sin(a*.5)/(a*a); }
+  void main(){ vec2 p = vUv*us, c = floor(p - .5); float r = us.x/uk.x, wa = 0., wb = 0.; vec3 a = vec3(0.), b = vec3(0.), mn = vec3(9.), mx = vec3(0.);
+    for (int j = -3; j <= 4; j++) for (int i = -3; i <= 4; i++) { vec2 t = c + vec2(float(i), float(j)) + .5, d = (t - p)/r; float e = dot(d, d); if (e > 8.) continue; vec3 s = sqrt(max(texture2D(src, clamp(t/us, vec2(0.), vec2(1.))).rgb, 0.)); float w = lz(d.x)*lz(d.y), g = exp(-e*.8); a += s*w; wa += w; b += s*g; wb += g; if (e < 2.3) { mn = min(mn, s); mx = max(mx, s); } }
+    a /= wa; b /= wb; vec3 o = clamp(a + kuat*(a - b), mn, mx); gl_FragColor = linearToOutputTexel(vec4(o*o, 1.)); }`);
+
 // ---------- menyiapkan satu frame ----------
 const pasangKamera = ({ pos, look, roll, fov }) => {
   kamera.up.set(0, 1, 0);
@@ -691,6 +782,8 @@ const pasangCahaya = (L, pusat) => {
   ])
     uWarna[n].value = L[n] ?? bawaan;
   uWarna.gain.value.set(L.gain || '#ffffff');
+  uWarna.rw.value = ((L.rimW ?? 12) * LEBAR) / 1080;
+  uWarna.rc.value.set(L.rimC || L.sun);
   uWarna.lift.value.set(L.lift || '#000000');
   // matahari digeser mengikuti adegan supaya bayangannya tetap tajam
   const mendatar = rad(L.az),
@@ -702,12 +795,22 @@ const pasangCahaya = (L, pusat) => {
     ),
     c = matahari.shadow.camera,
     luas = L.bay || 9;
+  matahari.shadow.normalBias = L.nb ?? 0.025;
   uLangit.sd.value.copy(ke);
   arahSurya.value.copy(ke).transformDirection(kamera.matrixWorldInverse);
   matahari.target.position.copy(pusat);
   matahari.position.copy(pusat).addScaledVector(ke, 40);
   Object.assign(c, { left: -luas, right: luas, bottom: -luas, top: luas, near: 1, far: 90 });
   c.updateProjectionMatrix();
+  uWarna.upV.value.set(0, 1, 0).transformDirection(kamera.matrixWorldInverse);
+  {
+    const s = arahSurya.value,
+      h = Math.hypot(s.x, s.y) || 1,
+      a = L.rimA;
+    if (a) uWarna.ra.value.set(a[0], a[1]).normalize();
+    else uWarna.ra.value.set(s.x / h, s.y / h);
+    uWarna.rk.value = (L.rim || 0) * (a ? 1 : 0.5 + 0.5 * THREE.MathUtils.smoothstep(-s.z, -0.7, 0.4));
+  } // paling kuat kalau mataharinya di belakang benda
   LAMPU.forEach((l, i) => {
     const q = L.titik && L.titik[i];
     l.intensity = q ? q.i : 0;
@@ -769,8 +872,50 @@ const gambarKedalaman = () => {
   panggung.fog = kabut;
   for (const f of pulihkan) f();
 };
+/** bagian layar yang tertutup kaca mobil atau jendela. Benda di balik kaca tidak diberi cahaya tepi */
+const ADA_KACA = [];
+panggung.traverse((o) => {
+  const m = o.isMesh && o.material;
+  if (m && m.isMeshStandardMaterial && m.transparent && o.userData.ndSkip) {
+    o.layers.enable(3);
+    ADA_KACA.push(o);
+  }
+});
+const bahanKaca = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  transparent: false,
+  depthTest: false,
+  depthWrite: false,
+  uniforms: { nd: { value: rtND.texture }, u: { value: new THREE.Vector2(LEBAR / 2, TINGGI / 2) } },
+  vertexShader:
+    'varying float vD; void main(){ vec4 p = modelViewMatrix*vec4(position, 1.); vD = -p.z; gl_Position = projectionMatrix*p; }',
+  fragmentShader:
+    'uniform sampler2D nd; uniform vec2 u; varying float vD; void main(){ float d = texture2D(nd, gl_FragCoord.xy/u).a; if (d > 0. && vD > d + .01) discard; gl_FragColor = vec4(1.); }',
+});
+const gambarKaca = () => {
+  R.setRenderTarget(rtKaca);
+  R.setClearColor(0, 1);
+  R.clear();
+  if (!(uWarna.rk.value > 0) || !ADA_KACA.length) return;
+  const b = R.shadowMap,
+    kabut = panggung.fog,
+    latar = kamera.layers.mask;
+  b.enabled = b.autoUpdate = false;
+  panggung.fog = null;
+  panggung.overrideMaterial = bahanKaca;
+  kamera.layers.set(3);
+  R.render(panggung, kamera);
+  kamera.layers.mask = latar;
+  panggung.overrideMaterial = null;
+  panggung.fog = kabut;
+  b.enabled = b.autoUpdate = true;
+};
 
 window.renderFrame = (f) => {
+  if (R.getContext().isContextLost())
+    throw new Error(
+      'Kartu grafis kehabisan memori, gambar tidak jadi. Tutup aplikasi lain atau render dengan --windows 1.'
+    ); // jangan diam-diam menyimpan gambar hitam
   const shot = shotAt(f),
     C = camAt(f),
     L = lightFor(shot, f),
@@ -810,11 +955,14 @@ window.renderFrame = (f) => {
     uBasah.tA.value = uBasah.tB.value = satuPx;
     pasangDunia(worldAt(shot.a), shot.id);
     lingkungan(
-      new V3(
-        C0.pos[0] * 0.6 + C0.look[0] * 0.4,
-        Math.max(1.5, h0 + 1.5),
-        C0.pos[2] * 0.7 + C0.look[2] * 0.3
-      ),
+      L.potret
+        ? new V3(...L.potret)
+        : new V3(
+            C0.pos[0] * 0.6 + C0.look[0] * 0.4,
+            Math.max(1.5, h0 + 1.5),
+            C0.pos[2] * 0.7 + C0.look[2] * 0.3
+          ),
+      !!L.potret,
       shot.id + pantul.kunci + (Q.neon || 0)
     );
     pasangDunia(wf, shot.id);
@@ -834,14 +982,23 @@ window.renderFrame = (f) => {
       uBasah.rOn.value = 1;
     }
   }
+  // L.potret = [x, y, z]: siang hari pun bodi mengilap memantulkan tempat sebenarnya (aspal, langit, pohon, gedung), bukan langit dan tanah polos
+  if (!Q && L.potret) {
+    pasangDunia(worldAt(shot.a), shot.id);
+    lingkungan(new V3(...L.potret), true, shot.id + pantul.kunci);
+    pasangDunia(wf, shot.id);
+    panggung.environment = envK.texture;
+  } else if (!Q) panggung.environment = pantul.hasil.texture;
   R.setRenderTarget(rtDunia);
   R.setClearColor(0, 1);
   R.clear();
   R.render(panggung, kamera);
   R.shadowMap.autoUpdate = true;
   gambarKedalaman();
+  gambarKaca();
   const t = Math.tan(rad(C.fov / 2));
   uAO.tf.value.set((t * LEBAR) / TINGGI, t);
+  uWarna.tf.value.copy(uAO.tf.value);
   lintasanAO(rtAO);
   lintasanWarna(rtWarna);
   uLensa.src.value = rtWarna.texture;
@@ -874,12 +1031,13 @@ window.renderFrame = (f) => {
   uLensa.maxblur.value = (F.maxblur ?? 0.012) * LEBAR;
   uLensa.frame.value = uGerak.frame.value = f;
   lintasanKumpul(rtBuram);
-  if (!(C.mv || C.mz || C.bv || C.bz)) {
+  if (!(C.mv || C.mz || C.bv || C.bz) || window.TAJAM) {
     uLensa.final.value = 1;
-    lintasanLensa(null);
+    lintasanLensa(rtLayar);
+    lintasanTajam(null);
     return true;
   }
-  const B = window.TAJAM ? {} : C;
+  const B = C;
   uGerak.mv.value.set(...(B.mv || [0, 0]));
   uGerak.bv.value.set(...(B.bv || [0, 0]));
   for (const [n, bawaan] of [
@@ -888,9 +1046,11 @@ window.renderFrame = (f) => {
     ['bd', 1e3],
   ])
     uGerak[n].value = B[n] || bawaan;
-  /* TAJAM: tanpa blur gerak, untuk memeriksa gambar */ uLensa.final.value = 0;
+  /* TAJAM: tanpa blur gerak, untuk memeriksa gambar */
+  uLensa.final.value = 0;
   lintasanLensa(rtLensa);
-  lintasanGerak(null);
+  lintasanGerak(rtLayar);
+  lintasanTajam(null);
   return true;
 };
 // ---------- pemeriksa low poly: mengukur seberapa jauh sisi datar tiap benda menyimpang dari lengkung aslinya, dalam piksel di layar 1080 x 1920, dari kamera film ini ----------

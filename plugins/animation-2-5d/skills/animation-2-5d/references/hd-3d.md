@@ -8,7 +8,7 @@ Isi: [Standar](#standar) · [Pilih alat](#pilih-alat) · [Benda organik](#benda-
 1. **Siluet halus.** Tepi lengkung tidak boleh terlihat bersegi saat dilihat dari kamera film.
 2. **Satu permukaan.** Badan, leher, kepala, dan kaki menyambung. Tidak ada bola yang menembus bola lain dengan garis potong yang kelihatan.
 3. **Bentuk asli.** Cari dulu ciri bendanya: proporsi, bagian yang menonjol, cara ia menempel. Nangka tumbuh dari batang, telinga kucing punya rongga, mobil punya garis pintu dan karet kaca.
-4. **Bahan yang sesuai.** Bulu untuk hewan berbulu, pernis untuk cat mobil, warna yang tidak rata (`derau`), dan minimal satu detail kecil yang bercerita.
+4. **Bahan yang sesuai.** Bulu untuk hewan berbulu, pernis untuk cat mobil, warna yang tidak rata (`derau`), dan minimal satu detail kecil yang bercerita. Kilapnya juga tidak rata: peta kasar dan bekas pakai menyala sendiri lewat `S(...)`, jadi jangan membuat `MeshStandardMaterial` sendiri untuk benda biasa. Close-up benda mengilap memakai `light.potret` (`style.md`).
 5. **Tepi tumpul.** Benda buatan pabrik pun tepinya sedikit membulat supaya menangkap cahaya. `bx` dan `prof` sudah melakukannya sendiri.
 
 ## Pilih alat

@@ -41,7 +41,7 @@ Ambil dari `A`: `const { S, cat, baja, kaca, krom, karet, hitam, add, bx, cy, sp
 
 | Alat | Guna |
 |---|---|
-| `S(tekstur, warna, kekasaran, { ns, m, em, ei, tr, ds })` | bahan. Tekstur: `aspal tanah paving plester beton genteng seng kayu rumput kulit` atau `''` polos. Warna mengalikan tekstur (putih = asli). `m` logam, `em`/`ei` menyala, `tr` tembus pandang |
+| `S(tekstur, warna, kekasaran, { ns, m, em, ei, tr, ds, gosok, rs })` | bahan. Tekstur: `aspal tanah paving plester beton genteng seng kayu rumput kulit` atau `''` polos. Warna mengalikan tekstur (putih = asli). `m` logam, `em`/`ei` menyala, `tr` tembus pandang, `gosok` 0-1 bekas pakai di benda polos (bawaan 0,5), `rs: 0` tanpa peta kasar |
 | `cat(warna)`, `baja(warna)`, `kaca`, `krom`, `karet`, `hitam` | bahan jadi |
 | `bx(l, t, d, meterPerUbin, sudutBulat)` | kotak; tepinya otomatis sedikit bulat, beri 0,01-0,05 kalau mau lebih empuk |
 | `cy(rAtas, rBawah, t)`, `sp(r)`, `tor(r, tebal)`, `pl(l, t)` | tabung, bola, cincin, bidang |
@@ -79,7 +79,7 @@ Contoh yang bisa dibongkar: fungsi `kampung()` dan `ruangan()` di akhir `web/wor
 
 Setelah jadi, render dari tiga sudut dan bandingkan dengan `assets/reference-images/style-1.jpg`: sama kayanya atau belum?
 
-Tekstur baru: tulis di `tools/textures.py` dengan cara yang sama (bisa diulang tanpa sambungan, warna + normal map, 1024 px), lalu tambahkan ke daftar `N` (`namaBahan: 'nama-berkas'`) di `world-tools.js` milik proyek.
+Tekstur baru: tulis di `tools/textures.py` dengan cara yang sama (bisa diulang tanpa sambungan, warna + normal map 1024 px + peta kasar `nama_r.jpg` 512 px, paling licin 0,42; ketiganya wajib ada, kalau tidak filmnya gagal dimuat), lalu tambahkan ke daftar `N` (`namaBahan: 'nama-berkas'`) di `world-tools.js` milik proyek.
 
 ## Aturan napak dan skala
 - Titik terendah benda tepat di permukaan. Cek dari samping, setinggi lantai.

@@ -108,7 +108,7 @@ python3 tools/qc.py --status       # harus menulis: QC lolos, boleh dibungkus
 ```
 Sisanya ada di daftar `references/checks.md`. Lalu buat thumbnail:
 ```bash
-node tools/render.mjs --scene THUMB --size full && python3 tools/thumb.py
+node tools/render.mjs --scene THUMB --size hd && python3 tools/thumb.py
 ```
 
 ## Tahap 7. Video akhir
@@ -123,7 +123,7 @@ python3 tools/pack.py --test                         # output/<nama>-render.zip
 Lalu tulis cara merendernya untuk laptop pengguna (tanyakan Mac atau Windows kalau belum tahu):
 1. Sekali saja: pasang Google Chrome, lalu di Terminal `brew install node ffmpeg` (Mac, butuh Homebrew dari brew.sh) atau `winget install OpenJS.NodeJS.LTS` dan `winget install Gyan.FFmpeg` (Windows, lalu buka Terminal baru).
 2. Ekstrak ZIP-nya dan buka Terminal di folder itu. Mac: ketik `cd` dan spasi, seret foldernya ke jendela Terminal, Enter. Windows: buka foldernya, klik kolom alamat, ketik `cmd`, Enter.
-3. `node render.mjs`, langsung versi akhir 30 fps. Videonya ada di folder `output`.
+3. `node render.mjs`, langsung versi akhir 30 fps. Videonya ada di folder `output`. Kalau laptopnya lambat atau kipasnya kencang: `node render.mjs --ringan`.
 
 Kalau pengguna tidak bisa merender di laptopnya dan memintanya, barulah render di awan dan beri tahu perkiraan lamanya.
 

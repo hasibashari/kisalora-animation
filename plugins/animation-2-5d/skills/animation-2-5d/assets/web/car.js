@@ -319,6 +319,7 @@ function rangka(b) {
   return { J, cari, sisi, depan, blk, atas, nrm, lubang, rongga, luar, b };
 }
 const SIMPAN = {};
+const gelapDalam = (h) => { h.fragmentShader = h.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix(vec3(dot(outgoingLight, vec3(.3, .6, .1)))*.22, outgoingLight, smoothstep(.06, .45, vColor.g));\n#include <opaque_fragment>'); }; // plafon dan rongga di dalam bodi gelap, tidak ikut mengilap seperti catnya
 /** lembaran yang mengikuti bodi. L = segi banyak pada bidang (u, v), tempel(u, v) -> [x, y, z] */
 const lembar = (L, tempel, nu = 40, nv = 20, balik = 0) => {
   const us = L.map((p) => p[0]),
@@ -414,7 +415,7 @@ export function mobilHD(
       envMapIntensity: 1.15,
       side: THREE.DoubleSide,
     }),
-    n = J.P.length / 3,
+    n = ((cat.onBeforeCompile = gelapDalam), J.P.length / 3),
     C = new Float32Array(n * 3),
     wr = [1, 1, 1],
     hit = rgb('#1b1a20'),
@@ -1161,7 +1162,7 @@ const cat2 = (A, w, dua = 0) =>
 function salin(A, nama, C, { warna, plat, buka }) {
   const g = A.pr(nama),
     T = new Map([
-      [C.cat, Object.assign(C.cat.clone(), { color: new THREE.Color(warna) })],
+      [C.cat, Object.assign(C.cat.clone(), { color: new THREE.Color(warna), onBeforeCompile: gelapDalam })],
       [cat2(A, C.warna), cat2(A, warna)],
       [cat2(A, C.warna, 1), cat2(A, warna, 1)],
       [C.lampu, C.lampu.clone()],

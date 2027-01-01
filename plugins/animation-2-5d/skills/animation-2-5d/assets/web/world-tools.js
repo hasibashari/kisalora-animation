@@ -1,6 +1,16 @@
 // world-tools.js: alat untuk membangun lokasi dan properti 3D bertekstur. Satuan meter, y = 0 permukaan jalan, trotoar y = 0.12.
 // Lokasi jadi ada di world-sets.js. Lokasi baru ditulis di world.js milik film dengan alat yang sama supaya gayanya seragam.
 import * as THREE from './lib/three.module.js';
+/** peta kasar (nama_r.jpg) rata-ratanya 0,70. Dibagi lagi di sini, jadi material.roughness tetap berarti kekasaran rata-rata permukaannya */
+THREE.ShaderChunk.roughnessmap_fragment = THREE.ShaderChunk.roughnessmap_fragment.replace(
+  'roughnessFactor *= texelRoughness.g;',
+  'roughnessFactor = min(1., roughnessFactor*texelRoughness.g/.70);'
+);
+/** butiran normal map yang lebih kecil dari satu piksel dianggap kasar, supaya tidak jadi bintik putih yang berkelip waktu kamera bergerak */
+THREE.ShaderChunk.lights_physical_fragment = THREE.ShaderChunk.lights_physical_fragment.replace(
+  'material.roughness = min( material.roughness, 1.0 );',
+  '#if defined(USE_ROUGHNESSMAP) && defined(USE_NORMALMAP_TANGENTSPACE)\n { vec3 nx = dFdx(normal), ny = dFdy(normal); float r2 = material.roughness*material.roughness; material.roughness = sqrt(sqrt(min(1., r2*r2 + min(.5*(dot(nx, nx) + dot(ny, ny)), .35)))); }\n#endif\nmaterial.roughness = min( material.roughness, 1.0 );'
+);
 const TX = {};
 export const muatTekstur = async (aniso) => {
   const L = new THREE.TextureLoader(),
@@ -19,21 +29,18 @@ export const muatTekstur = async (aniso) => {
   await Promise.all(
     [
       ...Object.entries(N).flatMap(([n, f]) => [
-        [n, f, 1, 0],
-        [n + '_n', f + '_n', 0, 0],
-        [n + '_r', f + '_r', 0, 1],
+        [n, f, 1],
+        [n + '_n', f + '_n', 0],
+        [n + '_r', f + '_r', 0],
       ]),
-      ['awan', 'clouds', 0, 0],
-    ].map(async ([n, f, s, opt]) => {
-      try {
-        const t = await L.loadAsync(`tex/${f}.jpg`);
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.anisotropy = aniso;
-        if (s) t.colorSpace = THREE.SRGBColorSpace;
-        TX[n] = t;
-      } catch {
-        if (!opt) throw new Error(`Gagal memuat tekstur tex/${f}.jpg`);
-      }
+      ['awan', 'clouds', 0],
+      ['bekas', 'wear', 0],
+    ].map(async ([n, f, s]) => {
+      const t = await L.loadAsync(`tex/${f}.jpg`);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = aniso;
+      if (s) t.colorSpace = THREE.SRGBColorSpace;
+      TX[n] = t;
     })
   );
   return TX;
@@ -55,9 +62,9 @@ export function alat(scene) {
   const mc = {},
     S = (n, c = '#ffffff', r = 0.9, o = {}) => {
       const k = n + c + r + JSON.stringify(o);
-      return (
-        mc[k] ||
-        (mc[k] = new THREE.MeshStandardMaterial({
+      if (mc[k]) return mc[k];
+      const pr = n && o.rs !== 0 && TX[n + '_r'],
+        m = (mc[k] = new THREE.MeshStandardMaterial({
           color: c,
           roughness: r,
           metalness: 0,
@@ -65,17 +72,18 @@ export function alat(scene) {
             ? {
                 map: TX[n],
                 normalMap: TX[n + '_n'],
-                ...(TX[n + '_r'] ? { roughnessMap: TX[n + '_r'] } : {}),
                 normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1),
               }
             : {}),
+          ...(pr ? { roughnessMap: pr } : {}),
           ...(o.m !== undefined ? { metalness: o.m } : {}),
           ...(o.em ? { emissive: o.em, emissiveIntensity: o.ei ?? 1 } : {}),
           ...(o.ds ? { side: THREE.DoubleSide } : {}),
           ...(o.env !== undefined ? { envMapIntensity: o.env } : {}),
           ...(o.tr ? { transparent: true, opacity: o.tr } : {}),
-        }))
-      );
+        }));
+      if (o.gosok !== undefined) m.userData.gosok = o.gosok;
+      return m;
     };
   const cat = (c, r = 0.32) => S('', c, r, { env: 1.25 }),
     baja = (c = '#9aa2ad', r = 0.45) => S('', c, r, { m: 0.75 }),
