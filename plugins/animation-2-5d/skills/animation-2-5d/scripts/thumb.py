@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Thumbnail 1080x1920 dari adegan THUMB + judul. Jalankan dari folder proyek:
+"""Thumbnail (ukuran sesuai film.json: 1080x1920 atau 1920x1080) dari adegan THUMB + judul. Jalankan dari folder proyek:
   node tools/render.mjs --scene THUMB --size hd && python3 tools/thumb.py
 Judul diatur di thumb.json:  {"gambar": "check/THUMB.png", "baris": [["MACET TOTAL", "#ffffff", 190, 556], ["GARA-GARA KAMU", "#ffd92e", 150, 716]], "miring": 2}
 baris = [tulisan, warna, ukuran huruf, tinggi y]. Semua yang penting harus di kotak tengah 1080x1080 (y 420-1500): Instagram di laptop memotong atas dan bawahnya.
@@ -14,11 +14,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 
 J = json.load(open('thumb.json', encoding='utf-8'))
 nama = json.load(open('project.json', encoding='utf-8'))['nama']
-W, H = 1080, 1920
+F = json.load(open('film.json', encoding='utf-8')) if Path('film.json').exists() else {}
+W, H = int(F.get('width', 1080)), int(F.get('height', 1920))
+LAND = W > H
 FP = 'web/LilitaOne_400Regular.ttf'
 im = Image.open(J.get('gambar', 'check/THUMB.png')).convert('RGB')
 if im.size != (W, H):
-    sys.exit(f'Gambarnya {im.size}, harus 1080x1920. Render dengan --size hd')
+    sys.exit(f'Gambarnya {im.size}, harus {W}x{H}. Render dengan --size hd')
 im = (
     ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(J.get('warna', 1.14)))
     .enhance(J.get('kontras', 1.05))
@@ -58,20 +60,26 @@ def text(im, t, y, col, size, ang, mx=950):
 
 
 for t, col, size, y in J['baris']:
-    if y - size * 0.62 < 420 or y + size * 0.62 > 1500:
+    if not LAND and (y - size * 0.62 < 420 or y + size * 0.62 > 1500):
         print(f'! "{t}" keluar dari kotak aman y 420-1500')
-    im = text(im, t, y, col, size, J.get('miring', 2))
+    im = text(im, t, y, col, size, J.get('miring', 2), mx=int(W * 0.88))
 im = im.convert('RGB')
 Path('output').mkdir(exist_ok=True)
 im.save(f'output/{nama}-thumbnail.png')
-c = Image.new('RGB', (1500, 1000), '#fff')
-c.paste(im.resize((540, 960), Image.LANCZOS), (10, 20))
-for box, sz, at in (
-    ((0, 420, 1080, 1500), (430, 430), (570, 20)),
-    ((0, 240, 1080, 1680), (360, 480), (1030, 20)),
-    ((0, 285, 1080, 1635), (360, 450), (570, 480)),
-    ((0, 0, 1080, 1920), (110, 196), (1030, 540)),
-):
-    c.paste(im.crop(box).resize(sz, Image.LANCZOS), at)
+if LAND:
+    c = Image.new('RGB', (1280, 560), '#fff')
+    c.paste(im.resize((800, 450), Image.LANCZOS), (20, 55))
+    c.paste(im.resize((360, 202), Image.LANCZOS), (860, 55))
+    c.paste(im.resize((160, 90), Image.LANCZOS), (860, 290))
+else:
+    c = Image.new('RGB', (1500, 1000), '#fff')
+    c.paste(im.resize((540, 960), Image.LANCZOS), (10, 20))
+    for box, sz, at in (
+        ((0, 420, 1080, 1500), (430, 430), (570, 20)),
+        ((0, 240, 1080, 1680), (360, 480), (1030, 20)),
+        ((0, 285, 1080, 1635), (360, 450), (570, 480)),
+        ((0, 0, 1080, 1920), (110, 196), (1030, 540)),
+    ):
+        c.paste(im.crop(box).resize(sz, Image.LANCZOS), at)
 c.save('check/thumb-crops.jpg', quality=88)
 print(f'output/{nama}-thumbnail.png dan check/thumb-crops.jpg')

@@ -50,12 +50,16 @@
         await jeda(30);
       }
       const c = document.getElementById('c'),
+        FMT = window.FILM_FORMAT || { width: 1080, height: 1920 },
+        BASE_W = FMT.width,
+        BASE_H = FMT.height,
+        LAND = BASE_W > BASE_H,
         S = polos
           ? []
           : await fetch('subs.json')
               .then((r) => (r.ok ? r.json() : []))
               .catch(() => []),
-        K = c.width / 1080,
+        K = c.width / BASE_W,
         d = document.createElement('canvas');
       d.width = c.width;
       d.height = c.height;
@@ -95,31 +99,36 @@
           });
           return r;
         });
+        const fPx = LAND ? 76 : 104,
+          lh = LAND ? 82 : 110,
+          sw = LAND ? 20 : 27,
+          maxW = Math.round(BASE_W * 0.86);
         g.save();
         g.scale(K, K);
-        g.font = '104px Lilita';
+        g.font = `${fPx}px Lilita`;
         g.lineJoin = 'round';
         g.textBaseline = 'alphabetic';
         g.textAlign = 'left';
         const lebar = Math.max(
             ...L.map((r) => r.reduce((a, [s]) => a + g.measureText(s).width, 0))
           ),
-          k = Math.min(1, 930 / lebar);
-        g.translate(540, 1920 * (q[3] || 0.75));
+          k = Math.min(1, maxW / lebar);
+        g.translate(BASE_W / 2, BASE_H * (q[3] || (LAND ? 0.85 : 0.75)));
         g.scale(zz * k, zz * k);
         const baris = L.map((r, i) => {
           const wd = r.map(([s]) => g.measureText(s).width),
             W = wd.reduce((a, b) => a + b, 0);
           let x = -W / 2;
           return r.map(([s, e], j) => {
-            const o = [s, e, x, 37 + (i - (L.length - 1) / 2) * 110];
+            const o = [s, e, x, Math.round(fPx * 0.36) + (i - (L.length - 1) / 2) * lh];
             x += wd[j];
             return o;
           });
         }).flat();
-        g.lineWidth = 27;
+        g.lineWidth = sw;
         g.strokeStyle = '#14101c';
-        for (const dy of [9, 0]) for (const [s, , x, y] of baris) g.strokeText(s, x, y + dy);
+        for (const dy of [LAND ? 6 : 9, 0])
+          for (const [s, , x, y] of baris) g.strokeText(s, x, y + dy);
         for (const [s, e, x, y] of baris) {
           g.fillStyle = e ? '#FFD92E' : '#ffffff';
           g.fillText(s, x, y);

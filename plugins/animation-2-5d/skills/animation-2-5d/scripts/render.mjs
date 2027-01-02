@@ -1,12 +1,12 @@
 // Render film di komputer sendiri. Tidak perlu npm install: cukup Node 18+, Google Chrome (atau Edge/Brave/Chromium), dan ffmpeg.
-//   node render.mjs                  render penuh 1080x1920 jadi output/<nama>.mp4
+//   node render.mjs                  render penuh (sesuai aspect di film.json: 1080x1920 atau 1920x1080) jadi output/<nama>.mp4
 //   node render.mjs --preview        versi kecil dan cepat untuk cek gerak
 //   node render.mjs --shot 6A,12C    render ulang shot itu saja, sisanya dipakai lagi
 //   node render.mjs --windows 4      jumlah Chrome yang bekerja bersamaan (bawaan 3)
 // Untuk mengerjakan film (gambar saja, tanpa video, selalu digambar ulang):
 //   --check 0,40,88-120   frame tertentu ke folder check/      --step 3  lompat tiap 3 frame
 //   --scene THUMB         adegan di luar film (story.js: lain) ke folder check/
-//   --lite                render lebih cepat, sedikit kurang tajam (bawaannya dihitung 1620x2880 lalu diperkecil ke 1080x1920)
+//   --lite                render lebih cepat, sedikit kurang tajam (bawaannya dihitung 1.5x lalu diperkecil ke ukuran film.json)
 //   --size hd|full|half|small   bawaan half        --plain  tanpa subtitle        --sharp  tanpa blur gerak (untuk memeriksa)        --out FOLDER
 //   --check-3d            cari benda low poly di seluruh film, tanpa menggambar. Otomatis dijalankan di setiap render; render penuh berhenti kalau masih ada (--keep untuk memaksa)
 //   --force               video akhir walau tahap flow.py belum lolos, hanya kalau pemilik film memintanya
@@ -129,7 +129,7 @@ const DIR = cek
     ? path.resolve(typeof arg('out') === 'string' ? arg('out') : path.join(AKAR, 'check'))
     : path.join(AKAR, kecil ? 'frame-preview' : 'frame'),
   jalur = (n) =>
-    path.join(DIR, n < 0 ? LAIN[-1 - n] + '.png' : String(n).padStart(4, '0') + '.jpg');
+    path.join(DIR, n < 0 ? LAIN[-1 - n] + '.png' : String(n).padStart(5, '0') + '.jpg');
 const daftar = (t) =>
   String(t)
     .split(',')
@@ -374,7 +374,12 @@ const buka = (i) => {
     '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows',
-    '--window-size=' + (layar === 'headless' ? '1080,1920' : '420,760'),
+    '--window-size=' +
+      (layar === 'headless'
+        ? `${FILM.width || 1080},${FILM.height || 1920}`
+        : (FILM.width || 1080) > (FILM.height || 1920)
+          ? '760,440'
+          : '420,760'),
     '--force-device-scale-factor=1',
   ];
   if (layar === 'headless') a.push('--headless=new');
@@ -471,7 +476,7 @@ const video = async () => {
       '-framerate',
       '30',
       '-i',
-      path.join(DIR, '%04d.jpg'),
+      path.join(DIR, '%05d.jpg'),
       ...(suara ? ['-i', suara] : []),
       '-vf',
       'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',

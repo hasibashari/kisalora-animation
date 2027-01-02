@@ -128,11 +128,15 @@ for (let i = 1; i < S.SHOTS.length; i++)
 const P = fs.existsSync(J('project.json'))
   ? JSON.parse(baca(J('project.json')))
   : { nama: path.basename(AKAR), judul: path.basename(AKAR) };
+const FMT = S.FORMAT || globalThis.FILM_FORMAT || { aspect: '9:16', width: 1080, height: 1920 };
 fs.writeFileSync(
   J('film.json'),
   JSON.stringify({
     judul: P.judul,
     nama: P.nama,
+    aspect: FMT.aspect,
+    width: FMT.width,
+    height: FMT.height,
     total: S.TOTAL,
     shot: S.SHOTS.map(({ id, a, b }) => ({ id, a, b })),
     lain: LAIN,
@@ -148,5 +152,5 @@ for (const [r, M] of RAMBUT)
       `! Rambut kembar: gaya ${r.split('|')[0]} dipakai ${M.size} orang berbeda (${[...M.values()].join(' ')}). Beri rb atau hair yang lain supaya tidak generik.`
     );
 console.log(
-  `✓ ${P.judul}: ${S.SHOTS.length} shot, ${S.TOTAL} frame (${(S.TOTAL / 30).toFixed(1)} dtk), ${n} kartu${LAIN.length ? ', adegan lain: ' + LAIN.join(' ') : ''}`
+  `✓ ${P.judul} (${FMT.width}x${FMT.height} ${FMT.aspect}): ${S.SHOTS.length} shot, ${S.TOTAL} frame (${(S.TOTAL / 30).toFixed(1)} dtk), ${n} kartu${LAIN.length ? ', adegan lain: ' + LAIN.join(' ') : ''}`
 );

@@ -38,6 +38,7 @@ const orang = (a) => {
     return m ? { ...a, fn: m[1], o: JSON.parse(m[2].slice(0, m[2].lastIndexOf('}') + 1)) } : null;
   },
   ciri = (o) => [o.cloth, o.pant, o.hair, o.h1, o.rb, o.bx, o.skin].join('/');
+const FMT = globalThis.FILM_FORMAT || { width: 1080, height: 1920 };
 const proyek = (C, p) => {
   const f = C.look.map((v, i) => v - C.pos[i]),
     n = Math.hypot(...f),
@@ -53,7 +54,7 @@ const proyek = (C, p) => {
     c = Math.cos(-C.roll * R),
     q = Math.sin(-C.roll * R),
     k = 1 / (2 * Math.tan((C.fov / 2) * R));
-  return [0.5 + ((x * c - y * q) * k * 16) / 9, 0.5 - (x * q + y * c) * k];
+  return [0.5 + ((x * c - y * q) * k * FMT.height) / FMT.width, 0.5 - (x * q + y * c) * k];
 };
 for (const sh of S.SHOTS) {
   let lalu = {},

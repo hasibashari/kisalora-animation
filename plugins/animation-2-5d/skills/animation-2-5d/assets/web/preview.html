@@ -351,11 +351,27 @@
           }
 
           const c = document.getElementById('c');
+          const FMT = window.FILM_FORMAT || { width: 1080, height: 1920 };
+          const BASE_W = FMT.width;
+          const BASE_H = FMT.height;
+          const LAND = BASE_W > BASE_H;
+          const stage = document.querySelector('.stage');
+          if (stage) {
+            stage.style.aspectRatio = `${BASE_W} / ${BASE_H}`;
+            stage.style.height = `min(calc(100cqh - 24px), calc((100cqw - 24px) * ${BASE_H} / ${BASE_W}))`;
+          }
+          const resSel = document.getElementById('res');
+          if (resSel && LAND) {
+            const opts = resSel.options;
+            if (opts[0]) opts[0].textContent = 'Cepat (480×270)';
+            if (opts[1]) opts[1].textContent = 'Sedang (960×540)';
+            if (opts[2]) opts[2].textContent = 'Penuh (1920×1080)';
+          }
           const subCanvas = document.getElementById('subCanvas');
           subCanvas.width = c.width;
           subCanvas.height = c.height;
           const sg = subCanvas.getContext('2d');
-          const K = c.width / 1080;
+          const K = c.width / BASE_W;
           const scrubber = document.getElementById('scrubber');
           const btnPlay = document.getElementById('btnPlay');
           const btnPrev = document.getElementById('btnPrev');
@@ -422,29 +438,33 @@
               });
               return r;
             });
+            const fPx = LAND ? 76 : 104,
+              lh = LAND ? 82 : 110,
+              sw = LAND ? 20 : 27,
+              maxW = Math.round(BASE_W * 0.86);
             sg.save();
             sg.scale(K, K);
-            sg.font = '104px Lilita';
+            sg.font = `${fPx}px Lilita`;
             sg.lineJoin = 'round';
             sg.textBaseline = 'alphabetic';
             sg.textAlign = 'left';
             const lebar = Math.max(
                 ...L.map((r) => r.reduce((a, [s]) => a + sg.measureText(s).width, 0))
               ),
-              k = Math.min(1, 930 / lebar);
-            sg.translate(540, 1920 * (q[3] || 0.75));
+              k = Math.min(1, maxW / lebar);
+            sg.translate(BASE_W / 2, BASE_H * (q[3] || (LAND ? 0.85 : 0.75)));
             sg.scale(zz * k, zz * k);
             const baris = L.map((r, i) => {
               const wd = r.map(([s]) => sg.measureText(s).width),
                 W = wd.reduce((a, b) => a + b, 0);
               let x = -W / 2;
               return r.map(([s, e], j) => {
-                const o = [s, e, x, 37 + (i - (L.length - 1) / 2) * 110];
+                const o = [s, e, x, Math.round(fPx * 0.36) + (i - (L.length - 1) / 2) * lh];
                 x += wd[j];
                 return o;
               });
             }).flat();
-            sg.lineWidth = 27;
+            sg.lineWidth = sw;
             sg.strokeStyle = '#14101c';
             for (const dy of [9, 0]) for (const [s, , x, y] of baris) sg.strokeText(s, x, y + dy);
             for (const [s, e, x, y] of baris) {
@@ -605,7 +625,7 @@
                 a.download =
                   (frame < 0
                     ? LAIN[-1 - frame] || 'adegan'
-                    : `frame-${String(frame).padStart(4, '0')}`) + '.jpg';
+                    : `frame-${String(frame).padStart(5, '0')}`) + '.jpg';
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
               },

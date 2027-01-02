@@ -203,9 +203,10 @@ def cek_storyboard(d):
         L.append(
             f'Panjang film {F["total"]} frame, suaranya {n} frame. Samakan TOTAL di story.js dengan suaranya'
         )
-    if F['total'] / len(S) > 120:
+    maks_shot = 300 if F['total'] > 3600 else 120
+    if F['total'] / len(S) > maks_shot:
         L.append(
-            f'Hanya {len(S)} shot untuk {F["total"] / 30:.0f} detik. Pecah lagi: rata-rata paling lama 4 detik, idealnya 2-2,5'
+            f'Hanya {len(S)} shot untuk {F["total"] / 30:.0f} detik. Pecah lagi: rata-rata paling lama {maks_shot // 30} detik'
         )
     if k := [s['id'] for s in S if s['id'] not in ada]:
         L.append('Shot belum punya panel di board.json: ' + ' '.join(k))

@@ -14,16 +14,19 @@ for (const nama in HURUF) {
 window.PERINGATAN = new Set();
 
 // ---------- layar: ukuran penuh, setengah (#lo), atau kecil (#xs) ----------
-const SK = location.hash.includes('xs')
+const FMT = window.FILM_FORMAT || { aspect: '9:16', width: 1080, height: 1920 },
+  BASE_W = FMT.width,
+  BASE_H = FMT.height,
+  SK = location.hash.includes('xs')
     ? 1 / 4
     : location.hash.includes('lo')
       ? 1 / 2
       : location.hash.includes('hd')
         ? 1.5
-        : 1, // hd: dihitung 1620 x 2880 lalu diperkecil ke 1080 x 1920, jadi tekstur dan garisnya jauh lebih tajam
+        : 1, // hd: dihitung 1.5x lalu diperkecil ke ukuran dasar, jadi tekstur dan garisnya jauh lebih tajam
   LAYAR = Math.min(SK, 1),
-  LEBAR = 1080 * SK,
-  TINGGI = 1920 * SK,
+  LEBAR = BASE_W * SK,
+  TINGGI = BASE_H * SK,
   rad = (d) => (d * Math.PI) / 180,
   warna = (c = '#ffffff') => new THREE.Color(c),
   kanvasBaru = (n) => {
@@ -37,7 +40,7 @@ const R = new THREE.WebGLRenderer({
   antialias: false,
 });
 R.setPixelRatio(1);
-R.setSize(1080 * LAYAR, 1920 * LAYAR, false);
+R.setSize(BASE_W * LAYAR, BASE_H * LAYAR, false);
 R.toneMapping = THREE.NoToneMapping;
 R.outputColorSpace = THREE.SRGBColorSpace; // nada warna dihitung sendiri di lintasan warna
 R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -435,7 +438,7 @@ const lintasanWarna = lintasan(
   float tepi(vec4 N, float d){ vec3 n = N.rgb*2. - 1., v = normalize(vec3((1. - vUv*2.)*tf, 1.)); float w = rw*clamp(7./d, .22, 1.), e = 0.; float dl = max(2.5, w*.3); vec4 I = texture2D(nd, vUv - ra*dl/res); if (I.a <= 0. || I.a > d*1.05) return 0.; float lr = (1./d - 1./I.a)/dl; /* kemiringan permukaan: jalan dan tembok yang menjauh diteruskan lurus, yang dihitung pinggir hanya yang lebih jauh dari terusannya */ /* kabel dan ranting setipis rambut tidak ikut, supaya tidak berkedip */ for (int k = -1; k <= 1; k++) { float m = 0.; vec2 sisi = vec2(-ra.y, ra.x)*float(k)*1.6; for (int i = 1; i <= 7; i++) { float f = (float(i) + float(k)/3.)/7.33; float s = texture2D(nd, vUv + (ra*w*f + sisi)/res).a; s = s <= 0. ? 400. : s; float bidang = max(d, 1./max(1./d + lr*w*f, 1e-4)); m = max(m, smoothstep(.06, .16, (s - bidang)/d)*(1. - f*.92)); } e += m/3.; } /* tiga garis sejajar supaya pinggirnya halus, tidak bergerigi */
     float kaca = 0.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) kaca += texture2D(kc, vUv + vec2(x, y)*2.5/res).r; /* dirata-rata supaya karet kaca tidak putus-putus */
     vec4 J = texture2D(nd, vUv - ra*dl*2.6/res); vec3 nI = normalize(I.rgb*2. - 1.), nJ = normalize(J.rgb*2. - 1.); /* permukaan datar menghadap atas (trotoar, meja): sudut tumpulnya yang cuma selebar rambut ikut diredam */ vec3 nh = n*2.; for (int k = 0; k < 8; k++) { float t = float(k)*.7854; vec4 q = texture2D(nd, vUv + vec2(cos(t), sin(t))*(k%2 == 0 ? 1.5 : 2.6)/res); if (abs(q.a - d) < d*.04) nh += q.rgb*2. - 1.; } nh = normalize(nh); /* arah permukaan dirata-rata: sambungan dua lis tidak jadi garis titik-titik */ float fr = pow(1. - clamp(dot(nh, v), 0., 1.), 2.2), daun = abs(N.r - .5) + abs(N.g - 1.) + abs(N.b - .5) < .02 ? .3 : 1.; return e*mix(.16, 1., fr)*smoothstep(-.35, .35, dot(nh.xy, ra) + .12)*mix(1., .07, max(smoothstep(.94, .99, dot(nI, upV))*smoothstep(.998, .9998, dot(nI, nJ)), smoothstep(.94, .99, dot(n, upV))*smoothstep(.998, .9998, max(dot(n, nI), dot(n, nJ)))))*daun*clamp(22./d, 0., 1.)*(1. - kaca/9.); }
-  void main(){ vec3 c = texture2D(col, vUv).rgb; vec4 N0 = texture2D(nd, vUv); bool kar = N0.a > 0. && dot(N0.rgb,N0.rgb) < .01; float d = N0.a, a = 0., w = 0.; for (int y=-2;y<=2;y++) for (int x=-2;x<=2;x++){ vec2 q = vUv + vec2(x,y)*2./res; float e = texture2D(nd, q).a, k = exp(-abs(e-d)/(d*.03+.01)); a += texture2D(ao, q).r*k; w += k; } a = w > 0. ? a/w : 1.; c *= mix(vec3(1.), mix(vec3(.20,.13,.17), vec3(1.), a), .92);
+  void main(){ vec3 c = texture2D(col, vUv).rgb; vec4 N0 = texture2D(nd, vUv); bool kar = N0.a > 0. && dot(N0.rgb,N0.rgb) < .01; float d = N0.a, a = 0., w = 0.; vec2 step2 = 2./res; float invDen = 1./(d*.03+.01); for (int y=-2;y<=2;y++) for (int x=-2;x<=2;x++){ vec2 q = vUv + vec2(float(x),float(y))*step2; float e = texture2D(nd, q).a, k = exp(-abs(e-d)*invDen); a += texture2D(ao, q).r*k; w += k; } a = w > 0. ? a/w : 1.; c *= mix(vec3(1.), mix(vec3(.20,.13,.17), vec3(1.), a), .92);
     if (kar) { c *= gain*kx; c = c/(1. + max(vec3(0.), c-1.)*.85); } else { if (rk > 0. && d > 0.) c += rc*mix(vec3(1.), c/(max(c.r, max(c.g, c.b)) + .001), .45)*tepi(N0, d)*rk*2.1/max(ex, .3); c = film(c*ex*gain); } float l = dot(c, vec3(.2126,.7152,.0722)); if (!kar) { c = mix(vec3(l), c, sat); c = mix(c, c*c*(3.-2.*c), con); } c += lift; vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.8), q*vec2(1.,.8))*2.2; gl_FragColor = vec4(max(c, 0.),1.); }`
 );
 const GRAIN_DITHER = `float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -448,11 +451,11 @@ const lintasanKumpul = lintasan(
   uLensa,
   FOKUS +
     `
-  void main(){ float d0 = dep(vUv), c0 = coc(d0), fg = 0.;
-    for (int i=0;i<8;i++){ float a = float(i)*.7854; vec2 q = vUv + vec2(cos(a),sin(a))*maxblur*.8/res; float d = dep(q); if (d < focus && d < d0) fg = max(fg, coc(d)); }
+  void main(){ float d0 = dep(vUv), c0 = coc(d0), fg = 0.; vec2 invRes = 1./res;
+    if (maxblur > .01) { vec2 r8 = maxblur*.8*invRes; for (int i=0;i<8;i++){ float a = float(i)*.7854; vec2 q = vUv + vec2(cos(a),sin(a))*r8; float d = dep(q); if (d < focus && d < d0) fg = max(fg, coc(d)); } }
     float R = max(c0, fg); vec3 acc = texture2D(src, vUv).rgb; float wsum = 1.;
     if (R > .4) for (int i=0;i<40;i++){ float fi = float(i); float r = sqrt((fi+.5)/40.)*R; float a = fi*2.39996;
-      vec2 uv = vUv + vec2(cos(a), sin(a))*r/res; float ds = dep(uv), cs = coc(ds);
+      vec2 uv = vUv + vec2(cos(a), sin(a))*(r*invRes); float ds = dep(uv), cs = coc(ds);
       float w = smoothstep(r-1.5, r+.5, cs + .5); if (ds > d0 + .3) w *= smoothstep(r-1.5, r+.5, c0 + .5);
       vec3 s = texture2D(src, uv).rgb; w *= 1. + 1.6*smoothstep(.72, 1., dot(s, vec3(.333)));   // sorotan jadi bulatan bokeh
       acc += s*w; wsum += w; }
@@ -471,7 +474,7 @@ const lintasanGerak = lintasan(
     `uniform sampler2D src, nd; uniform vec2 mv, bv, bc; uniform float mz, bz, bd, frame; varying vec2 vUv;
   float far(vec2 uv){ float d = texture2D(nd, uv).a; return d <= 0. ? 1. : smoothstep(bd, bd*1.18, d); }
   void main(){ vec3 c = texture2D(src, vUv).rgb; float j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - .5;
-    vec2 b = bv + (vUv-bc)*bz; float m = far(vUv); if (m > 0. && dot(b,b) > 4e-6) { vec3 a = c*m; float w = m; for (int i=0;i<18;i++){ vec2 q = vUv + b*((float(i)+.5+j)/18.-.5); float k = far(q); a += texture2D(src,q).rgb*k; w += k; } c = mix(c, a/w, m); }
+    vec2 b = bv + (vUv-bc)*bz; if (dot(b,b) > 4e-6) { float m = far(vUv); if (m > 0.) { vec3 a = c*m; float w = m; for (int i=0;i<18;i++){ vec2 q = vUv + b*((float(i)+.5+j)/18.-.5); float k = far(q); a += texture2D(src,q).rgb*k; w += k; } c = mix(c, a/w, m); } }
     vec2 v = mv + (vUv-.5)*mz; if (dot(v,v) > 4e-6) { vec3 a = c; float w = 1.; for (int i=0;i<30;i++){ a += texture2D(src, vUv + v*((float(i)+.5+j)/30.-.5)).rgb; w += 1.; } c = a/w; }
     gl_FragColor = linearToOutputTexel(vec4(grainDither(c, gl_FragCoord.xy, frame), 1.)); }`
 );
@@ -741,15 +744,16 @@ const rtLayar = sasaran(LEBAR, TINGGI),
   uTajam = nilai({
     src: rtLayar.texture,
     us: new THREE.Vector2(LEBAR, TINGGI),
-    uk: new THREE.Vector2(1080 * LAYAR, 1920 * LAYAR),
+    uk: new THREE.Vector2(BASE_W * LAYAR, BASE_H * LAYAR),
     kuat: 0.75,
   });
 const lintasanTajam = lintasan(
   uTajam,
   `uniform sampler2D src; uniform vec2 us, uk; uniform float kuat; varying vec2 vUv;
   float lz(float x){ x = abs(x); if (x < 1e-4) return 1.; if (x >= 2.) return 0.; float a = 3.14159265*x; return 2.*sin(a)*sin(a*.5)/(a*a); }
-  void main(){ vec2 p = vUv*us, c = floor(p - .5); float r = us.x/uk.x, wa = 0., wb = 0.; vec3 a = vec3(0.), b = vec3(0.), mn = vec3(9.), mx = vec3(0.);
-    for (int j = -3; j <= 4; j++) for (int i = -3; i <= 4; i++) { vec2 t = c + vec2(float(i), float(j)) + .5, d = (t - p)/r; float e = dot(d, d); if (e > 8.) continue; vec3 s = sqrt(max(texture2D(src, clamp(t/us, vec2(0.), vec2(1.))).rgb, 0.)); float w = lz(d.x)*lz(d.y), g = exp(-e*.8); a += s*w; wa += w; b += s*g; wb += g; if (e < 2.3) { mn = min(mn, s); mx = max(mx, s); } }
+  void main(){ vec2 invUs = 1./us, p = vUv*us, c = floor(p - .5); float r = us.x/uk.x, invR = 1./r, wa = 0., wb = 0.; vec3 a = vec3(0.), b = vec3(0.), mn = vec3(9.), mx = vec3(0.);
+    if (r <= 1.01) { for (int j = -2; j <= 3; j++) for (int i = -2; i <= 3; i++) { vec2 t = c + vec2(float(i), float(j)) + .5, d = (t - p)*invR; float e = dot(d, d); if (e > 4.5) continue; vec3 s = sqrt(max(texture2D(src, clamp(t*invUs, vec2(0.), vec2(1.))).rgb, 0.)); float w = lz(d.x)*lz(d.y), g = exp(-e*.8); a += s*w; wa += w; b += s*g; wb += g; if (e < 2.3) { mn = min(mn, s); mx = max(mx, s); } } }
+    else { for (int j = -3; j <= 4; j++) for (int i = -3; i <= 4; i++) { vec2 t = c + vec2(float(i), float(j)) + .5, d = (t - p)*invR; float e = dot(d, d); if (e > 8.) continue; vec3 s = sqrt(max(texture2D(src, clamp(t*invUs, vec2(0.), vec2(1.))).rgb, 0.)); float w = lz(d.x)*lz(d.y), g = exp(-e*.8); a += s*w; wa += w; b += s*g; wb += g; if (e < 2.3) { mn = min(mn, s); mx = max(mx, s); } } }
     a /= wa; b /= wb; vec3 o = clamp(a + kuat*(a - b), mn, mx); gl_FragColor = linearToOutputTexel(vec4(o*o, 1.)); }`
 );
 
@@ -790,7 +794,7 @@ const pasangCahaya = (L, pusat) => {
   ])
     uWarna[n].value = L[n] ?? bawaan;
   uWarna.gain.value.set(L.gain || '#ffffff');
-  uWarna.rw.value = ((L.rimW ?? 12) * LEBAR) / 1080;
+  uWarna.rw.value = ((L.rimW ?? 12) * LEBAR) / BASE_W;
   uWarna.rc.value.set(L.rimC || L.sun);
   uWarna.lift.value.set(L.lift || '#000000');
   // matahari digeser mengikuti adegan supaya bayangannya tetap tajam

@@ -472,6 +472,7 @@ const putar = (c, yw, pt) => {
     look: [c.pos[0] + n * cos(e) * sin(a), c.pos[1] + n * sin(e), c.pos[2] - n * cos(e) * cos(a)],
   };
 };
+let _FMT = { aspect: '9:16', width: 1080, height: 1920 };
 const proy = (c, p) => {
   const nz = (a) => {
       const n = Math.hypot(...a);
@@ -489,10 +490,10 @@ const proy = (c, p) => {
     d = p.map((v, i) => v - c.pos[i]),
     z = Math.max(0.2, dt(d, w)),
     t = Math.tan((c.fov * R) / 2);
-  return [((dt(d, r) / z / t) * 16) / 9 / 2, dt(d, u) / z / t / 2, z * t];
+  return [((dt(d, r) / z / t) * _FMT.height) / _FMT.width / 2, dt(d, u) / z / t / 2, z * t];
 };
 /** ketajaman kartu mengikuti ukurannya di layar */ const tajam = (d, fov, s) => {
-  const n = ((2.25 * s * 1920) / (2 * Math.tan((fov * R) / 2) * Math.max(0.5, d))) * 1.12;
+  const n = ((2.25 * s * _FMT.height) / (2 * Math.tan((fov * R) / 2) * Math.max(0.5, d))) * 1.12;
   return Math.round(clamp(240 * 1.3 ** Math.ceil(Math.log(n / 240) / Math.log(1.3)), 240, 2600));
 };
 const NO = 4;
@@ -504,7 +505,26 @@ const NI = 6;
  *  cahaya preset dasar                     loop  id shot terakhir yang menyambung ke shot pertama (dihitung sebagai shot pertama pada waktu negatif)
  *  benih  { id: angka } bila dua shot harus punya gerak hidup yang menyambung
  *  lain   { NAMA: (f, l, s) => ({...}) } adegan di luar waktu film: thumbnail, lembar pemeran. Dirender dengan --scene NAMA */
-export const film = ({ TOTAL, ST, TR = {}, N, cahaya = SIANG, loop, benih = {}, lain = {} }) => {
+export const film = ({
+  TOTAL,
+  ST,
+  TR = {},
+  N,
+  cahaya = SIANG,
+  loop,
+  benih = {},
+  lain = {},
+  aspect = '9:16',
+  width,
+  height,
+}) => {
+  const landscape = aspect === '16:9';
+  _FMT = {
+    aspect: landscape ? '16:9' : width && height && width > height ? '16:9' : '9:16',
+    width: width || (landscape ? 1920 : 1080),
+    height: height || (landscape ? 1080 : 1920),
+  };
+  globalThis.FILM_FORMAT = _FMT;
   const SHOTS = ST.map(([id, a], i) => ({
       id,
       a,

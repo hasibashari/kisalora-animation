@@ -265,6 +265,10 @@
             <option value="animal">Tokoh: Pak Belang (Hewan)</option>
             <option value="robot">Tokoh: Loket 3 (Robot)</option>
           </select>
+          <select id="aspect" title="Rasio layar">
+            <option value="9:16">9:16 (Vertikal)</option>
+            <option value="16:9">16:9 (Landscape)</option>
+          </select>
           <select id="res" title="Resolusi pratinjau">
             <option value="xs">Cepat (270×480)</option>
             <option value="lo">Sedang (540×960)</option>
@@ -350,6 +354,15 @@
           location.href = u.toString();
         });
 
+        const aspectParam = params.get('aspect') === '16:9' ? '16:9' : '9:16';
+        const aspectEl = document.getElementById('aspect');
+        aspectEl.value = aspectParam;
+        aspectEl.addEventListener('change', () => {
+          const u = new URL(location.href);
+          u.searchParams.set('aspect', aspectEl.value);
+          location.href = u.toString();
+        });
+
         const resEl = document.getElementById('res');
         resEl.value = location.hash.includes('xs')
           ? 'xs'
@@ -403,10 +416,14 @@
           );
 
           setStatus(`<div>Memuat adegan (${contoh})…</div>`);
-          const [storyCode, worldCode] = await Promise.all([
+          const [storyCodeRaw, worldCode] = await Promise.all([
             fetchText(`${SRC}/story.js`).then(rewriteImports),
             fetchText(`${SRC}/world.js`).then(rewriteImports),
           ]);
+          const storyCode =
+            aspectParam === '16:9'
+              ? storyCodeRaw.replace(/film\(\s*\{/, "film({\n  aspect: '16:9',")
+              : storyCodeRaw;
           const storyUrl = toBlobUrl(storyCode);
           const worldUrl = toBlobUrl(worldCode);
 
@@ -432,6 +449,18 @@
           }
 
           const c = document.getElementById('c');
+          const FMT = window.FILM_FORMAT || { width: 1080, height: 1920 };
+          const stage = document.querySelector('.stage');
+          if (stage) {
+            stage.style.aspectRatio = `${FMT.width} / ${FMT.height}`;
+            stage.style.height = `min(calc(100cqh - 24px), calc((100cqw - 24px) * ${FMT.height} / ${FMT.width}))`;
+          }
+          if (FMT.width > FMT.height) {
+            const opts = resEl.options;
+            if (opts[0]) opts[0].textContent = 'Cepat (480×270)';
+            if (opts[1]) opts[1].textContent = 'Sedang (960×540)';
+            if (opts[2]) opts[2].textContent = 'Penuh (1920×1080)';
+          }
           const scrubber = document.getElementById('scrubber');
           const btnPlay = document.getElementById('btnPlay');
           const btnPrev = document.getElementById('btnPrev');
@@ -581,7 +610,7 @@
                 a.download =
                   (frame < 0
                     ? LAIN[-1 - frame] || 'adegan'
-                    : `frame-${String(frame).padStart(4, '0')}`) + '.jpg';
+                    : `frame-${String(frame).padStart(5, '0')}`) + '.jpg';
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
               },
