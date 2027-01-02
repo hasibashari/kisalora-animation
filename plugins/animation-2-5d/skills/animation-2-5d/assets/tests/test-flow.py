@@ -106,9 +106,9 @@ k, t = jalan(sys.executable, 'tools/timing.py', 'voice.mp3', 'script.txt')
 cek('timing.py terkunci sebelum ada karakter', k != 0 and 'belum lolos' in t, t)
 k, t = jalan(sys.executable, 'tools/character.py')
 cek('character.py menunggu jawaban formulir', k != 0 and 'belum dijawab' in t, t)
-tolak('lanjut tanpa formulir ditolak', 'belum menjawab formulir', 'lanjut')
-tolak('formulir yang diisi AI sendiri ditolak', 'belum mungkin dijawab', 'karakter', 'kucing oren')
-tolak('formulir kosong ditolak', 'masih kosong', 'karakter', FORMULIR)
+tolak('lanjut tanpa formulir ditolak', 'belum menjawab formulir', 'next')
+tolak('formulir yang diisi AI sendiri ditolak', 'belum mungkin dijawab', 'character', 'kucing oren')
+tolak('formulir kosong ditolak', 'masih kosong', 'character', FORMULIR)
 
 
 def ubah(f):
@@ -119,8 +119,8 @@ def ubah(f):
 
 PROMPT = 'cewek umur 20an penjaga warnet, rambut cokelat kemerahan dikuncir dua tapi tingginya beda, jaket kuning mustar banyak tambalan, ada plester di pipi, orangnya panikan'
 ubah(lambda C: C.update(tanya=C['tanya'] - 60))
-lolos('jawaban formulir tercatat', 'Permintaan pemilik film: cewek', 'karakter', PROMPT)
-tolak('tokoh templat ditolak', 'main-character.js masih isi templat', 'lanjut')
+lolos('jawaban formulir tercatat', 'Permintaan pemilik film: cewek', 'character', PROMPT)
+tolak('tokoh templat ditolak', 'main-character.js masih isi templat', 'next')
 RARA = (S / 'assets/characters/human.js').read_text(encoding='utf-8')
 SENDIRI = RARA.replace('Rara', 'Uji').replace('RARA', 'UJI')
 
@@ -146,34 +146,34 @@ def tokoh(s, **x):
 tokoh(
     re.sub(r"(?:h0: 'kuncirUji'|f0: 'plesterUji'),\s*", '', SENDIRI.replace("rb: 'UJI'", "rb: 'B'"))
 )
-tolak('kepala dari pustaka ditolak', 'kepalanya masih dari pustaka', 'lanjut')
+tolak('kepala dari pustaka ditolak', 'kepalanya masih dari pustaka', 'next')
 tokoh(SENDIRI.replace("bx: 'jaketUji'", "bx: 'mGaris'"))
-tolak('baju dari pustaka ditolak', 'bajunya masih dari pustaka', 'lanjut')
+tolak('baju dari pustaka ditolak', 'bajunya masih dari pustaka', 'next')
 tokoh(SENDIRI.replace("bx: 'jaketUji'", "bx: 'salinan'") + '\nHOOK.salinan = HOOK.mGaris;\n')
-tolak('baju pustaka yang diganti nama ditolak', 'bajunya masih dari pustaka', 'lanjut')
+tolak('baju pustaka yang diganti nama ditolak', 'bajunya masih dari pustaka', 'next')
 tokoh(RARA)
-tolak('contoh tokoh yang disalin ditolak', 'masih dari pustaka', 'lanjut')
+tolak('contoh tokoh yang disalin ditolak', 'masih dari pustaka', 'next')
 tokoh(SENDIRI.replace('HOOK.jaketUji', 'HOOK.mGaris').replace("bx: 'jaketUji'", "bx: 'mGaris'"))
-tolak('menimpa gambar pustaka ditolak', 'HOOK.mGaris sudah dipakai pustaka', 'lanjut')
+tolak('menimpa gambar pustaka ditolak', 'HOOK.mGaris sudah dipakai pustaka', 'next')
 tokoh(SENDIRI + '\nexport const PILIHAN = [UTAMA, UTAMA];\n')
-tolak('pilihan yang belum dipilih ditolak', 'Masih berisi PILIHAN', 'lanjut')
+tolak('pilihan yang belum dipilih ditolak', 'Masih berisi PILIHAN', 'next')
 tokoh(SENDIRI.replace('jaket kuning mustar banyak', 'jaket biru'))
-tolak('permintaan yang diubah AI ditolak', 'harus sama persis', 'lanjut')
+tolak('permintaan yang diubah AI ditolak', 'harus sama persis', 'next')
 BEBAS = 'Nomor 2, 45 detik. Karakternya terserah'
 ubah(lambda C: C['karakter'].update(jawaban=BEBAS))
 T_ = SENDIRI.replace(PROMPT, BEBAS)
 tokoh(T_)
-tolak('"terserah" tanpa tiga pilihan ditolak', 'tiga PILIHAN dulu', 'lanjut')
+tolak('"terserah" tanpa tiga pilihan ditolak', 'tiga PILIHAN dulu', 'next')
 ubah(lambda C: C['karakter'].update(jawaban=PROMPT))
 tokoh(SENDIRI, tokoh='lama')
-tolak('lembar tokoh basi ditolak', 'Lembar tokoh belum dibuat', 'lanjut')
+tolak('lembar tokoh basi ditolak', 'Lembar tokoh belum dibuat', 'next')
 tokoh(SENDIRI)
-lolos('tokoh siap, alur berhenti', 'BERHENTI', 'lanjut')
-tolak('persetujuan tokoh yang kilat ditolak', 'belum mungkin disetujui', 'setuju', 'cocok')
+lolos('tokoh siap, alur berhenti', 'BERHENTI', 'next')
+tolak('persetujuan tokoh yang kilat ditolak', 'belum mungkin disetujui', 'approve', 'cocok')
 C = json.loads((P / 'flow.json').read_text())
 C['siap']['jam'] -= 60
 tulis('flow.json', C)
-lolos('tokoh disetujui', '"Tokoh utama" lolos', 'setuju', 'cocok banget')
+lolos('tokoh disetujui', '"Tokoh utama" lolos', 'approve', 'cocok banget')
 Q = T / 'film2'
 r = subprocess.run(
     [
@@ -193,11 +193,11 @@ t = subprocess.run(
 ).stdout
 cek('tokoh dari film sebelumnya langsung lolos', '✓ Tokoh utama > ● Naskah' in t, r.stderr + t)
 # naskah
-tolak('naskah templat ditolak', 'script.txt masih isi templat', 'lanjut')
+tolak('naskah templat ditolak', 'script.txt masih isi templat', 'next')
 k, t = jalan(sys.executable, 'tools/storyboard.py')
 cek('storyboard.py terkunci sebelum naskah dan suara', k != 0 and 'belum lolos' in t, t)
 tulis('script.txt', 'Satu dua tiga. (jeda) Empat lima.')
-tolak('tanpa suara ditolak', 'BERHENTI menunggu suaranya', 'lanjut')
+tolak('tanpa suara ditolak', 'BERHENTI menunggu suaranya', 'next')
 tulis(
     'web/story.js',
     (D / 'fixed-story.js').read_text(encoding='utf-8').replace('jaketRaka', 'jaketUji'),
@@ -211,27 +211,27 @@ W = [
     for i, w in enumerate('Satu dua tiga. Empat lima.'.split())
 ]
 tulis('timing.json', {'dur': dur, 'frame': F['total'], 'kata': W[:3]})
-tolak('timing.json yang tidak cocok ditolak', 'tidak cocok', 'lanjut')
+tolak('timing.json yang tidak cocok ditolak', 'tidak cocok', 'next')
 tulis('timing.json', {'dur': dur, 'frame': F['total'], 'kata': W})
-lolos('naskah lolos', '"Naskah dan suara" lolos', 'lanjut')
+lolos('naskah lolos', '"Naskah dan suara" lolos', 'next')
 # storyboard
 tulis('board.json', {'pemeran': [['A', 'A', 'A']], 'panel': []})
-tolak('film tanpa tokoh utama ditolak', 'tidak dipakai', 'lanjut')
+tolak('film tanpa tokoh utama ditolak', 'tidak dipakai', 'next')
 with open(P / 'web/story.js', 'a') as f:
     f.write("\nimport { UTAMA } from './toon.js'; export const TOKOH = UTAMA;\n")
 shutil.copy(S / 'assets/template/board.json', P / 'board.json')
-tolak('papan templat ditolak', 'board.json masih isi templat', 'lanjut')
-tolak('persetujuan sebelum storyboard jadi ditolak', 'belum lolos', 'setuju', 'lanjut')
+tolak('papan templat ditolak', 'board.json masih isi templat', 'next')
+tolak('persetujuan sebelum storyboard jadi ditolak', 'belum lolos', 'approve', 'next')
 tulis(
     'board.json',
     {'pemeran': [['A', 'A', 'A']], 'panel': [[s['id'], '', '', '', '', ''] for s in F['shot'][1:]]},
 )
-tolak('shot tanpa panel ditolak', 'belum punya panel', 'lanjut')
+tolak('shot tanpa panel ditolak', 'belum punya panel', 'next')
 tulis(
     'board.json',
     {'pemeran': [['A', 'A', 'A']], 'panel': [[s['id'], '', '', '', '', ''] for s in F['shot']]},
 )
-tolak('lembar yang belum dirender ditolak', 'Lembar storyboard belum dibuat', 'lanjut')
+tolak('lembar yang belum dirender ditolak', 'Lembar storyboard belum dibuat', 'next')
 
 
 def papan():
@@ -252,31 +252,31 @@ def pose(j):
 
 qc(otomatis={'build': 'lolos', 'pose': 'ada temuan', 'tabrakan': 'lolos', '3d': 'lolos'})
 pose('siku')
-tolak('temuan pose ditolak', 'X1 siku', 'lanjut')
+tolak('temuan pose ditolak', 'X1 siku', 'next')
 pose('diam')
-lolos('temuan diam boleh menunggu, alur berhenti', 'BERHENTI', 'lanjut')
-tolak('persetujuan kilat ditolak', 'belum mungkin disetujui', 'setuju', 'lanjut')
+lolos('temuan diam boleh menunggu, alur berhenti', 'BERHENTI', 'next')
+tolak('persetujuan kilat ditolak', 'belum mungkin disetujui', 'approve', 'next')
 C = json.loads((P / 'flow.json').read_text())
 C['siap']['jam'] -= 60
 tulis('flow.json', C)
-lolos('storyboard disetujui', '"Storyboard" lolos', 'setuju', 'oke lanjut')
+lolos('storyboard disetujui', '"Storyboard" lolos', 'approve', 'oke lanjut')
 # animasi
-tolak('storyboard yang belum dianimasikan ditolak', 'belum dianimasikan', 'lanjut')
+tolak('storyboard yang belum dianimasikan ditolak', 'belum dianimasikan', 'next')
 with open(P / 'web/story.js', 'a') as f:
     f.write('\n// gerak\n')
-tolak('QC basi ditolak', 'untuk kode yang sekarang', 'lanjut')
+tolak('QC basi ditolak', 'untuk kode yang sekarang', 'next')
 jalan('node', 'tools/build.mjs')
 qc()
-lolos('animasi lolos', '"Animasi" lolos', 'lanjut')
+lolos('animasi lolos', '"Animasi" lolos', 'next')
 # suara
-tolak('audio templat ditolak', 'audio.py masih isi templat', 'lanjut')
+tolak('audio templat ditolak', 'audio.py masih isi templat', 'next')
 with open(P / 'audio.py', 'a') as f:
     f.write('\n# film ini\n')
 bunyi('final.wav', dur)
 tulis('subs.txt', f'0.10-{dur - 0.1:.2f} | SATU DUA / *TIGA*\n')
-tolak('subtitle yang belum dipasang ditolak', 'Subtitle belum dipasang', 'lanjut')
+tolak('subtitle yang belum dipasang ditolak', 'Subtitle belum dipasang', 'next')
 k, t = jalan(sys.executable, 'tools/subs.py')
-lolos('suara lolos', 'subtitle" lolos', 'lanjut')
+lolos('suara lolos', 'subtitle" lolos', 'next')
 # cek
 k, t = jalan('node', 'tools/render.mjs')
 cek('render akhir terkunci sebelum cek mutu', k != 0 and 'belum lolos' in t, t)
@@ -288,25 +288,25 @@ cek(
 )
 tulis('thumb.json', {'baris': []})
 tulis('output/uji-alur-thumbnail.png', 'x')
-lolos('cek mutu lolos tanpa lembar gambar', 'thumbnail" lolos', 'lanjut')
-k, t = flow('butuh', 'cek')
+lolos('cek mutu lolos tanpa lembar gambar', 'thumbnail" lolos', 'next')
+k, t = flow('require', 'cek')
 cek('render akhir terbuka', k == 0, t)
-tolak('belum ada video', 'Belum ada video', 'lanjut')
+tolak('belum ada video', 'Belum ada video', 'next')
 tulis('output/uji-alur.mp4', 'x')
-lolos('selesai', '✓ Selesai', 'lanjut')
+lolos('selesai', '✓ Selesai', 'next')
 # perubahan membuka lagi tahapnya
 with open(P / 'web/story.js', 'a') as f:
     f.write('// ubah\n')
-k, t = flow('butuh', 'cek')
+k, t = flow('require', 'cek')
 cek('kode berubah: cek mutu terbuka lagi', k != 0, t)
 tulis('script.txt', 'Naskah lain.')
 k, t = flow()
 cek('naskah berubah: kembali ke tahap naskah', '● Naskah' in t, t)
 (P / 'flow.json').unlink()
-k, t = flow('butuh', 'tokoh')
+k, t = flow('require', 'tokoh')
 cek('menghapus flow.json tidak membuka kunci', k != 0 and 'flow.json hilang' in t, t)
 tulis('project.json', {'judul': 'a', 'nama': 'a'})
-k, t = flow('butuh', 'cek')
+k, t = flow('require', 'cek')
 cek('proyek lama tidak dibatasi', k == 0, t)
 Q = T / 'contoh'
 subprocess.run(
@@ -316,7 +316,7 @@ subprocess.run(
 
 
 def c():
-    return subprocess.run([sys.executable, 'tools/flow.py', 'butuh', 'cek'], cwd=Q).returncode
+    return subprocess.run([sys.executable, 'tools/flow.py', 'require', 'cek'], cwd=Q).returncode
 
 
 cek('film contoh boleh dirender', c() == 0)

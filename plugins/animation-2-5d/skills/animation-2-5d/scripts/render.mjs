@@ -117,7 +117,7 @@ if (
 ) {
   const r = spawnSync(
     WIN ? 'python' : 'python3',
-    ['tools/flow.py', 'butuh', cek || kecil ? 'tokoh' : 'cek'],
+    ['tools/flow.py', 'require', cek || kecil ? 'tokoh' : 'cek'],
     { cwd: AKAR, encoding: 'utf8' }
   );
   if (r.status) mati(r.stderr.trim().replace(/^✗ /, ''));

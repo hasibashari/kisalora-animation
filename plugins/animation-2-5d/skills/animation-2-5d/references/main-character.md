@@ -3,7 +3,7 @@
 Tiap pengguna skill ini harus punya tokoh yang berbeda. Tokohnya berasal dari kata-kata pemilik film dan digambar sendiri di `main-character.js`, bukan dipilih dari pustaka. Pustaka (`characters.md`) hanya untuk pemeran pembantu dan sebagai contoh cara menggambar.
 
 ## Prompt isian
-Kirim di balasan pertama, bersama daftar ide, dalam bahasa pemilik film. Salin utuh supaya ia tinggal mengisi, lalu BERHENTI. Jawabannya dicatat kata demi kata lewat `start.py --character "..."` atau `flow.py karakter "..."`, dan `PROFIL.prompt` harus sama dengan itu:
+Kirim di balasan pertama, bersama daftar ide, dalam bahasa pemilik film. Salin utuh supaya ia tinggal mengisi, lalu BERHENTI. Jawabannya dicatat kata demi kata lewat `start.py --character "..."` atau `flow.py character "..."`, dan `PROFIL.prompt` harus sama dengan itu:
 
 > **Buat karaktermu sendiri.** Salin, isi, lalu kirim. Yang kosong biar aku yang mengusulkan.
 > ```
@@ -63,7 +63,7 @@ Tambahkan `export const PILIHAN = [{ ...UTAMA }, { ...UTAMA, rb: 'RARA2' }, {...
 ## Memeriksa dan mengirim
 ```bash
 python3 tools/character.py        # output/character/<nama>.jpg
-python3 tools/flow.py lanjut      # lalu BERHENTI, kirim lembarnya
+python3 tools/flow.py next        # lalu BERHENTI, kirim lembarnya
 ```
 Buka lembarnya sendiri dulu. Lihat depan, belakang, berjalan, keenam ekspresi, dan ukuran kecilnya. Yang sering salah: tanda di punggung tercermin ke sisi yang keliru, ciri di muka tertutup mata yang membesar, dan garis yang keluar dari baju.
 

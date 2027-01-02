@@ -35,9 +35,9 @@ Berlaku untuk semua asisten AI: Claude, Codex, Gemini CLI, Antigravity, OpenCode
 | Perintah (dari folder proyek) | Kapan |
 |---|---|
 | `python3 tools/flow.py` | di awal setiap giliran dan sesudah percakapan diringkas. Menampilkan tahap sekarang, bacaannya, langkahnya, dan yang masih kurang |
-| `python3 tools/flow.py karakter "jawaban"` | formulir karakter dijawab sesudah proyek dibuat, berisi jawabannya kata demi kata |
-| `python3 tools/flow.py lanjut` | sesudah pekerjaan tahap itu selesai |
-| `python3 tools/flow.py setuju "jawaban"` | hanya sesudah pemilik film menyetujui tokoh atau storyboard, berisi jawabannya kata demi kata |
+| `python3 tools/flow.py character "jawaban"` | formulir karakter dijawab sesudah proyek dibuat, berisi jawabannya kata demi kata |
+| `python3 tools/flow.py next` | sesudah pekerjaan tahap itu selesai |
+| `python3 tools/flow.py approve "jawaban"` | hanya sesudah pemilik film menyetujui tokoh atau storyboard, berisi jawabannya kata demi kata |
 
 - Buat proyeknya (`start.py`) begitu ide dan formulir karakternya dijawab. Sebelum karakternya disetujui, `render.mjs`, `timing.py`, dan `storyboard.py` terkunci.
 - Tulisan `BERHENTI` berarti akhiri giliranmu dan tunggu. Jangan menjawab atas nama pemilik film.
@@ -59,7 +59,7 @@ Tiap channel punya tokohnya sendiri, dibuat dari kata-kata pemilik film. Baca `r
 python3 "$SKILL/scripts/start.py" ~/film/judul-film --title "Judul Film" --character "jawaban formulirnya kata demi kata" && cd ~/film/judul-film
 # tulis main-character.js dari jawaban prompt isian, lalu:
 python3 tools/character.py            # output/character/<nama>.jpg: depan, belakang, berjalan, ekspresi, di dunia 3D
-python3 tools/flow.py lanjut
+python3 tools/flow.py next
 ```
 Kepala dan bajunya digambar sendiri; yang diambil dari pustaka ditolak. Buka lembarnya, cocokkan dengan permintaannya, kirim, lalu **tunggu persetujuan**.
 

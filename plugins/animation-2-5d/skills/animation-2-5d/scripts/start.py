@@ -138,7 +138,7 @@ if (
 Film animasi 2.5D. Urutan kerjanya diatur oleh `tools/flow.py`, bukan oleh ingatanmu.
 
 1. Di awal setiap giliran, dan setiap kali percakapan diringkas, jalankan `python3 tools/flow.py` (Windows: `python`). Kerjakan hanya tahap yang ditampilkan.
-2. Sesudah selesai, jalankan `python3 tools/flow.py lanjut`. Kalau ditolak, perbaiki yang disebut. Jangan mengubah `flow.json`, `tools/`, atau mesin di `web/`.
+2. Sesudah selesai, jalankan `python3 tools/flow.py next`. Kalau ditolak, perbaiki yang disebut. Jangan mengubah `flow.json`, `tools/`, atau mesin di `web/`.
 3. Kalau tertulis BERHENTI, akhiri giliranmu dan tunggu jawaban pemilik film.
 4. Tokoh utamanya `UTAMA` dari `main-character.js`, digambar dari permintaan pemilik film. Sebelum disetujui, semua alat gambar terkunci. Jangan memakai tokoh bawaan atau mengisi formulirnya sendiri.
 5. Aturan lengkap ada di `SKILL.md` di folder skill: `{SKILL}`

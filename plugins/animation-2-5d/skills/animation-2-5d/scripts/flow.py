@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Pengatur alur: satu tahap dibuka satu per satu, sama untuk semua asisten AI. Jalankan dari folder proyek.
-  python3 tools/flow.py                    tahap sekarang, yang harus dibaca, dikerjakan, dan yang masih kurang
-  python3 tools/flow.py karakter "jawaban" catat jawaban formulir karakter, kata demi kata dari pemilik film
-  python3 tools/flow.py lanjut             periksa tahap ini. Kalau lolos, tahap berikutnya terbuka
-  python3 tools/flow.py setuju "jawaban"   catat persetujuan tokoh atau storyboard, dengan jawaban pemilik film kata demi kata
-  python3 tools/flow.py butuh TAHAP        dipakai alat lain: keluar dengan galat kalau TAHAP belum lolos
+  python3 tools/flow.py                       tahap sekarang, yang harus dibaca, dikerjakan, dan yang masih kurang
+  python3 tools/flow.py character "jawaban"   catat jawaban formulir karakter, kata demi kata dari pemilik film
+  python3 tools/flow.py next                  periksa tahap ini. Kalau lolos, tahap berikutnya terbuka
+  python3 tools/flow.py approve "jawaban"     catat persetujuan tokoh atau storyboard, dengan jawaban pemilik film kata demi kata
+  python3 tools/flow.py require TAHAP         dipakai alat lain: keluar dengan galat kalau TAHAP belum lolos
 Catatannya di flow.json (dibuat start.py). Jangan disunting dengan tangan. Contoh dan proyek versi lama tidak dibatasi."""
 
 import hashlib
@@ -488,7 +488,7 @@ def tunggu(k):
     print(
         f'\n■ BERHENTI. Kirim {SETUJU[k][1]} ke pemilik film, lalu akhiri giliranmu.\n  Tanyakan: {SETUJU[k][2]}\n  Sesudah ia menyetujui di pesan berikutnya: '
         + PY
-        + ' tools/flow.py setuju "jawabannya kata demi kata"\n  Kalau ia minta perubahan: perbaiki, lalu jalankan lanjut lagi. Jangan menjawab atas namanya.'
+        + ' tools/flow.py approve "jawabannya kata demi kata"\n  Kalau ia minta perubahan: perbaiki, lalu jalankan next lagi. Jangan menjawab atas namanya.'
     )
 
 
@@ -517,7 +517,7 @@ def tampil(d):
         print(
             '\n'
             + PESAN
-            + f'\n\n■ BERHENTI. Kirim formulir itu, lalu akhiri giliranmu. Jangan mengisinya sendiri dan jangan memakai tokoh bawaan.\n  Sesudah dijawab di pesan berikutnya: {PY} tools/flow.py karakter "jawabannya kata demi kata"\n  Belum ada satu gambar pun yang bisa dibuat sebelum karakternya disetujui.'
+            + f'\n\n■ BERHENTI. Kirim formulir itu, lalu akhiri giliranmu. Jangan mengisinya sendiri dan jangan memakai tokoh bawaan.\n  Sesudah dijawab di pesan berikutnya: {PY} tools/flow.py character "jawabannya kata demi kata"\n  Belum ada satu gambar pun yang bisa dibuat sebelum karakternya disetujui.'
         )
         return
     if k == 'tokoh':
@@ -550,7 +550,7 @@ def tampil(d):
     if k in SETUJU and not M and d.get('siap', {}).get('papan') == papan(k):
         tunggu(k)
     else:
-        print(f'\nKalau sudah beres: {PY} tools/flow.py lanjut')
+        print(f'\nKalau sudah beres: {PY} tools/flow.py next')
 
 
 def papan(k):
@@ -587,11 +587,11 @@ def main():
     k = kini(d)
     if not a:
         return tampil(d)
-    if a[0] == 'butuh' and len(a) == 2 and a[1] in TAHAP:
+    if a[0] == 'require' and len(a) == 2 and a[1] in TAHAP:
         if m := belum(a[1]):
             sys.exit('✗ ' + m[0])
         return
-    if a[0] == 'karakter' and len(a) == 2:
+    if a[0] == 'character' and len(a) == 2:
         if k != 'tokoh':
             sys.exit('✗ Karakternya sudah disetujui. Untuk mengubahnya, sunting main-character.js')
         if len(a[1].strip()) < 3:
@@ -608,7 +608,7 @@ def main():
         d['karakter'] = {'jawaban': a[1].strip(), 'waktu': time.strftime('%Y-%m-%d %H:%M')}
         simpan(d)
         return tampil(d)
-    if a[0] not in ('lanjut', 'setuju') or (a[0] == 'setuju' and len(a) != 2):
+    if a[0] not in ('next', 'approve') or (a[0] == 'approve' and len(a) != 2):
         sys.exit(__doc__)
     if not k:
         return tampil(d)
@@ -617,13 +617,13 @@ def main():
         sys.exit(f'✗ Tahap "{TAHAP[k][0]}" belum lolos:\n  ✗ ' + '\n  ✗ '.join(M))
     if k in SETUJU:
         s = d.get('siap', {})
-        if a[0] == 'lanjut' or s.get('papan') != papan(k):
+        if a[0] == 'next' or s.get('papan') != papan(k):
             if s.get('papan') != papan(k):
                 d['siap'] = {'papan': papan(k), 'jam': time.time()}
                 simpan(d)
             print(f'✓ {SETUJU[k][0]} siap diperlihatkan.')
             tunggu(k)
-            sys.exit(0 if a[0] == 'lanjut' else 1)
+            sys.exit(0 if a[0] == 'next' else 1)
         if len(a[1].strip()) < 2:
             sys.exit('✗ Tulis jawaban pemilik film kata demi kata')
         if time.time() - s['jam'] < JEDA:
@@ -636,9 +636,9 @@ def main():
             jawaban=a[1].strip(),
             **({'cerita': sidik('web/story.js')} if k == 'storyboard' else {}),
         )
-    elif a[0] == 'setuju':
+    elif a[0] == 'approve':
         sys.exit(
-            f'✗ Yang butuh persetujuan hanya tokoh dan storyboard. Sekarang tahap "{TAHAP[k][0]}": {PY} tools/flow.py lanjut'
+            f'✗ Yang butuh persetujuan hanya tokoh dan storyboard. Sekarang tahap "{TAHAP[k][0]}": {PY} tools/flow.py next'
         )
     elif k == 'cek':
         from qc import sidik as kode
