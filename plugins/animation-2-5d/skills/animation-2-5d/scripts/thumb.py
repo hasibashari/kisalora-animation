@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+
 J = json.load(open('thumb.json', encoding='utf-8'))
 nama = json.load(open('project.json', encoding='utf-8'))['nama']
 W, H = 1080, 1920

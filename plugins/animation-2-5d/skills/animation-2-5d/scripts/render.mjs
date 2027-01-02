@@ -197,7 +197,10 @@ const antre = [],
   if (q.length) antre.push(q);
 }
 const TOT = sisa.size,
-  N = Math.max(1, Math.min(8, +(arg('windows') || Math.min(uk === 'hd' ? 2 : 3, os.cpus().length))));
+  N = Math.max(
+    1,
+    Math.min(8, +(arg('windows') || Math.min(uk === 'hd' ? 2 : 3, os.cpus().length)))
+  );
 // ---------- server kecil ----------
 const pegang = {},
   W = {},

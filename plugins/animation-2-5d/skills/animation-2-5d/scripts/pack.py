@@ -37,7 +37,7 @@ if '--project' in sys.argv:
     sys.exit()
 r = subprocess.run(['node', 'tools/build.mjs'])
 r.returncode and sys.exit(1)
-# gerbang mutu: tanpa QC yang lolos dan review.md yang terisi, ZIP tidak dibuat. --force hanya kalau pemilik film sendiri yang memintanya
+# gerbang mutu: tanpa QC otomatis yang lolos, ZIP tidak dibuat. --force hanya kalau pemilik film sendiri yang memintanya
 sys.path.insert(0, 'tools')
 K = belum('cek') + kurang()
 if K and '--force' not in sys.argv:

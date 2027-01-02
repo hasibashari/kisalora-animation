@@ -569,8 +569,7 @@ panggung.traverse((o) => {
       !m.transparent &&
       !LANTAI.has(m) &&
       m.userData.gosok !== 0 &&
-      (m.userData.gosok ||
-        (m.roughness >= 0.08 && m.roughness <= 0.8 && m.emissive.getHex() === 0))
+      (m.userData.gosok || (m.roughness >= 0.08 && m.roughness <= 0.8 && m.emissive.getHex() === 0))
     )
       BEKAS.add(m);
 });
@@ -738,12 +737,21 @@ const lintasanTambah = lintasan(
 );
 
 // ---------- lintasan terakhir: perkecil dari ukuran hitung ke ukuran video (saringan Lanczos) dan pertajam detail halus tanpa lingkaran putih ----------
-const rtLayar = sasaran(LEBAR, TINGGI), uTajam = nilai({ src: rtLayar.texture, us: new THREE.Vector2(LEBAR, TINGGI), uk: new THREE.Vector2(1080 * LAYAR, 1920 * LAYAR), kuat: 0.75 });
-const lintasanTajam = lintasan(uTajam, `uniform sampler2D src; uniform vec2 us, uk; uniform float kuat; varying vec2 vUv;
+const rtLayar = sasaran(LEBAR, TINGGI),
+  uTajam = nilai({
+    src: rtLayar.texture,
+    us: new THREE.Vector2(LEBAR, TINGGI),
+    uk: new THREE.Vector2(1080 * LAYAR, 1920 * LAYAR),
+    kuat: 0.75,
+  });
+const lintasanTajam = lintasan(
+  uTajam,
+  `uniform sampler2D src; uniform vec2 us, uk; uniform float kuat; varying vec2 vUv;
   float lz(float x){ x = abs(x); if (x < 1e-4) return 1.; if (x >= 2.) return 0.; float a = 3.14159265*x; return 2.*sin(a)*sin(a*.5)/(a*a); }
   void main(){ vec2 p = vUv*us, c = floor(p - .5); float r = us.x/uk.x, wa = 0., wb = 0.; vec3 a = vec3(0.), b = vec3(0.), mn = vec3(9.), mx = vec3(0.);
     for (int j = -3; j <= 4; j++) for (int i = -3; i <= 4; i++) { vec2 t = c + vec2(float(i), float(j)) + .5, d = (t - p)/r; float e = dot(d, d); if (e > 8.) continue; vec3 s = sqrt(max(texture2D(src, clamp(t/us, vec2(0.), vec2(1.))).rgb, 0.)); float w = lz(d.x)*lz(d.y), g = exp(-e*.8); a += s*w; wa += w; b += s*g; wb += g; if (e < 2.3) { mn = min(mn, s); mx = max(mx, s); } }
-    a /= wa; b /= wb; vec3 o = clamp(a + kuat*(a - b), mn, mx); gl_FragColor = linearToOutputTexel(vec4(o*o, 1.)); }`);
+    a /= wa; b /= wb; vec3 o = clamp(a + kuat*(a - b), mn, mx); gl_FragColor = linearToOutputTexel(vec4(o*o, 1.)); }`
+);
 
 // ---------- menyiapkan satu frame ----------
 const pasangKamera = ({ pos, look, roll, fov }) => {
@@ -809,7 +817,8 @@ const pasangCahaya = (L, pusat) => {
       a = L.rimA;
     if (a) uWarna.ra.value.set(a[0], a[1]).normalize();
     else uWarna.ra.value.set(s.x / h, s.y / h);
-    uWarna.rk.value = (L.rim || 0) * (a ? 1 : 0.5 + 0.5 * THREE.MathUtils.smoothstep(-s.z, -0.7, 0.4));
+    uWarna.rk.value =
+      (L.rim || 0) * (a ? 1 : 0.5 + 0.5 * THREE.MathUtils.smoothstep(-s.z, -0.7, 0.4));
   } // paling kuat kalau mataharinya di belakang benda
   LAMPU.forEach((l, i) => {
     const q = L.titik && L.titik[i];

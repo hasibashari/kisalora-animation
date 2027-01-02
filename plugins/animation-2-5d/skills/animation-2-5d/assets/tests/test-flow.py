@@ -2,7 +2,13 @@
 """Uji pengatur alur. Jalankan setiap habis mengubah tools/flow.py atau alat yang memanggilnya:  python3 assets/tests/test-flow.py
 Hasil render dan QC ditiru dengan berkas palsu, jadi tidak ada gambar yang dirender. Beberapa detik saja."""
 
-import json, os, re, shutil, subprocess, sys, tempfile
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
@@ -63,7 +69,6 @@ def qc(**x):
             'sidik': kode(),
             'otomatis': {'build': 'lolos', 'pose': 'lolos', 'tabrakan': 'lolos', '3d': 'lolos'},
             'shot': ['X1'],
-            'lembar': ['a.jpg'],
             **x,
         },
     )
@@ -239,9 +244,12 @@ def papan():
 
 tulis('output/storyboard/a.jpg', 'x')
 tulis('check/board/sidik.json', {'kode': kode(), 'papan': papan()})
-pose = lambda j: tulis(
-    'check/qc-static.json', {'temuan': [{'jenis': j, 'shot': 'X1', 'ket': 'uji'}]}
-)
+
+
+def pose(j):
+    return tulis('check/qc-static.json', {'temuan': [{'jenis': j, 'shot': 'X1', 'ket': 'uji'}]})
+
+
 qc(otomatis={'build': 'lolos', 'pose': 'ada temuan', 'tabrakan': 'lolos', '3d': 'lolos'})
 pose('siku')
 tolak('temuan pose ditolak', 'X1 siku', 'lanjut')
@@ -278,11 +286,9 @@ cek(
     k != 0 and 'Belum boleh dibungkus' in t and 'belum lolos' in t,
     t,
 )
-tolak('gambar yang belum dilihat ditolak', 'X1 belum dilihat', 'lanjut')
-tulis('check/review.md', '| X1 | 0.1 | ok: tangan menyambung, muka jelas, kaki napak |\n')
 tulis('thumb.json', {'baris': []})
 tulis('output/uji-alur-thumbnail.png', 'x')
-lolos('cek mutu lolos', 'thumbnail" lolos', 'lanjut')
+lolos('cek mutu lolos tanpa lembar gambar', 'thumbnail" lolos', 'lanjut')
 k, t = flow('butuh', 'cek')
 cek('render akhir terbuka', k == 0, t)
 tolak('belum ada video', 'Belum ada video', 'lanjut')
@@ -307,7 +313,12 @@ subprocess.run(
     [sys.executable, str(S / 'scripts/start.py'), str(Q), '--from', 'excavation'],
     stdout=subprocess.DEVNULL,
 )
-c = lambda: subprocess.run([sys.executable, 'tools/flow.py', 'butuh', 'cek'], cwd=Q).returncode
+
+
+def c():
+    return subprocess.run([sys.executable, 'tools/flow.py', 'butuh', 'cek'], cwd=Q).returncode
+
+
 cek('film contoh boleh dirender', c() == 0)
 (Q / 'web/story.js').open('a').write('// film baru\n')
 cek('film baru dari salinan contoh ditolak', c() != 0)

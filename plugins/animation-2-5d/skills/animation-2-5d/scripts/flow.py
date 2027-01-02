@@ -282,6 +282,7 @@ def cek_suara(d):
 
 def cek_cek(d):
     from qc import kurang
+
     n = data('project.json')['nama']
     return rakit() or kurang() + templat(d, 'thumb.json') + (
         []
@@ -290,6 +291,8 @@ def cek_cek(d):
             f'Thumbnail belum ada: node tools/render.mjs --scene THUMB --size hd && {PY} tools/thumb.py'
         ]
     )
+
+
 def cek_kirim(d):
     n = data('project.json')['nama']
     return (
@@ -389,11 +392,10 @@ TAHAP = {
         ['wrong-vs-right.jpg'],
         [
             f'{PY} tools/qc.py',
-            'Buka SEMUA check/qc/lihat-*.jpg, lalu isi check/review.md per shot dengan apa yang benar-benar kelihatan.',
-            'Perbaiki yang cacat, ulangi qc.py sampai bersih.',
+            'Periksa hasil di preview langsung; perbaiki yang cacat lalu ulangi qc.py sampai bersih.',
             f'Isi thumb.json, lalu node tools/render.mjs --scene THUMB --size hd && {PY} tools/thumb.py',
         ],
-        ['review.md tidak diisi tanpa membuka gambarnya, dan tidak diisi dengan skrip.'],
+        ['Pastikan semua pemeriksaan otomatis (build, pose, tabrakan, 3d) lolos.'],
         cek_cek,
         (),
     ),

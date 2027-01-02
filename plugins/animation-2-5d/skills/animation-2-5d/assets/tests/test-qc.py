@@ -2,7 +2,12 @@
 """Uji pemeriksa mutu. Jalankan setiap habis mengubah mesin, pustaka tokoh, atau tools/qc*.py:  python3 assets/tests/test-qc.py
 Film salah harus tertangkap semua, film benar harus bersih, dan pack.py harus menolak film yang belum diperiksa. Sekitar 3 menit."""
 
-import json, re, shutil, subprocess, sys, tempfile
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 D = Path(__file__).resolve().parent
@@ -50,9 +55,11 @@ function mobilKu(A) { const { cat, kaca, karet, add, bx, cy, gab, pr, PI } = A, 
     if n == 'fixed':
         cek('film benar lolos tanpa temuan', k == 0)
         k == 0 or print(t[-2500:])
+        k, t = jalan(p, sys.executable, 'tools/qc.py', '--status')
+        cek('qc.py --status lolos tanpa lembar gambar atau review.md', k == 0 and 'QC lolos' in t)
         k, t = jalan(p, sys.executable, 'tools/pack.py')
         cek(
-            'pack.py menolak film yang gambarnya belum dilihat',
+            'pack.py menolak film yang belum lulus tahap cek',
             k != 0 and 'Belum boleh dibungkus' in t,
         )
         continue

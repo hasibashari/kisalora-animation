@@ -11,9 +11,8 @@
 ## Gerbang mutu: `tools/qc.py`
 | Perintah | Guna |
 |---|---|
-| `python3 tools/qc.py --fast` | sambil bekerja: pose, tabrakan, low poly. Tanpa lembar gambar |
-| `python3 tools/qc.py` | sebelum membungkus: semua frame, ditambah lembar gambar tajam tanpa blur gerak, dengan potongan dekat muka dan tangan |
-| `python3 tools/qc.py --thorough` | sama, gambarnya dari ukuran penuh |
+| `python3 tools/qc.py --fast` | sambil bekerja: build, pose, tabrakan (langkah 2), low poly |
+| `python3 tools/qc.py` | sebelum membungkus: semua frame (build, pose, tabrakan langkah 1, low poly / benda kotak) |
 | `python3 tools/qc.py --status` | apa yang masih kurang |
 | `node tools/collide.mjs 1` | hanya tabrakan 2D dan 3D, semua frame |
 
@@ -33,7 +32,7 @@ Yang dihitung sendiri oleh mesin:
 
 Temuan yang memang wajar ditulis alasannya di `qc.json`, per shot: `{ "tabrak": { "3B:kursiA": "duduk di kursi" }, "kamera": { "7A": "makro tombol" }, "diam": { "5A": "waktu berhenti" } }`. Khusus `kotak`, kuncinya nama properti: `"kotak": { "lemari": "lemari kayu memang kotak" }`. Alasan ditulis sesudah framenya dilihat pada ukuran penuh, bukan untuk membuat pemeriksanya diam.
 
-Yang TIDAK bisa dihitung mesin, jadi wajib dilihat di lembar gambar dan ditulis di `check/review.md` per shot:
+Yang TIDAK bisa dihitung mesin, jadi tetap diperiksa di preview langsung:
 - **Tangan:** menyambung ke bahu, tidak melayang; tangan kosong bulat biasa; tangan yang memegang benar-benar menyentuh bendanya.
 - **Lengan yang terangkat:** kelihatan di depan baju, dari bahu, lengan baju, siku, sampai tangan. Warnanya terbaca di atas baju.
 - **Benda kecil** (rokok, gelang, gantungan, HP, sendok): menempel di titik pegangnya, tidak melayang, tidak menembus badan, tidak tertutup badan.

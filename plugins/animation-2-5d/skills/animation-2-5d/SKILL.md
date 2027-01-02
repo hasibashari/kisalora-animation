@@ -51,7 +51,7 @@ Berlaku untuk semua asisten AI: Claude, Codex, Gemini CLI, Antigravity, OpenCode
 3. **Lihat hasilmu sendiri.** Kode yang jalan belum tentu gambar yang benar. Render, buka gambarnya, perbaiki, baru kirim.
 4. **Semua benda 3D HD sejak percobaan pertama, tanpa menunggu diminta.** Pengguna tidak boleh pernah melihat benda low poly, termasuk di storyboard dan pratinjau. Baca `references/hd-3d.md` sebelum membuat benda apa pun. Hewan, buah, kendaraan, dan benda lengkung dibuat dengan `smooth-tools.js`, bukan bola, tabung, dan kotak yang ditumpuk. Setiap gambar yang akan dikirim harus lolos `node tools/render.mjs --check-3d` (tulisannya "3D halus: tidak ada benda low poly"), lalu benda utamanya dilihat dari dekat dengan mata sendiri.
 5. **Setiap orang digambar sungguhan sejak lembar pemeran pertama, tanpa menunggu diminta.** Rambutnya utuh dan wajar seperti rambut orang, tidak ada yang kembar, topinya duduk di kepala seperti topi asli, tangisannya memakai `expr: 'nangis'`, sedih yang ditahan cukup muka jaim dengan satu tetes air mata. Baca "Rambut, topi, dan muka: aturan wajib" di `references/characters.md`. Peringatan "Rambut kembar" dari `build.mjs` diperbaiki sebelum storyboard dikirim.
-6. **Cacat ditemukan olehmu, bukan oleh pemilik film.** Berlaku untuk semua konsep: komedi, horor, cerita sehari-hari, klip lagu, sinematik. Buka `assets/reference-images/wrong-vs-right.jpg` sebelum menulis pose pertama. Tiap kali beberapa shot selesai jalankan `python3 tools/qc.py --fast`, dan sebelum membungkus jalankan `python3 tools/qc.py`, buka semua lembar gambarnya, lalu isi `check/review.md`. Menulis "ok" tanpa membuka gambarnya sama dengan berbohong ke pemilik film. Setiap QC diulang, gambarnya dilihat lagi dan catatannya ditulis baru, bukan disalin dari yang lama. `pack.py` menolak film yang belum lolos. Yang ditolak bukan untuk diakali: `--force` hanya kalau pemilik film sendiri yang memintanya.
+6. **Cacat ditemukan olehmu, bukan oleh pemilik film.** Berlaku untuk semua konsep: komedi, horor, cerita sehari-hari, klip lagu, sinematik. Buka `assets/reference-images/wrong-vs-right.jpg` sebelum menulis pose pertama. Tiap kali beberapa shot selesai jalankan `python3 tools/qc.py --fast`, dan sebelum membungkus jalankan `python3 tools/qc.py` lalu periksa visualnya di preview langsung. `pack.py` menolak film yang belum lolos. Yang ditolak bukan untuk diakali: `--force` hanya kalau pemilik film sendiri yang memintanya.
 
 ## Tahap 1. Tokoh utama, lalu berhenti
 Tiap channel punya tokohnya sendiri, dibuat dari kata-kata pemilik film. Baca `references/main-character.md` dan `characters.md`.
@@ -102,8 +102,8 @@ python3 tools/subs.py                               # setelah kata kunci diberi 
 ## Tahap 6. Cek mutu dan thumbnail
 Pemilik film tidak perlu menunggu pratinjau. Yang dicek adalah gambar diam, frame demi frame, lalu langsung versi akhirnya 30 fps:
 ```bash
-python3 tools/qc.py                # periksa semua frame, buat check/qc/lihat-*.jpg dan check/review.md
-# buka SEMUA lembarnya satu per satu, isi check/review.md per shot, perbaiki yang cacat, ulangi sampai bersih
+python3 tools/qc.py                # periksa semua frame (build, pose, tabrakan 2D/3D, benda 3D)
+# periksa hasil visualnya di preview langsung, perbaiki yang cacat, ulangi qc.py sampai bersih
 python3 tools/qc.py --status       # harus menulis: QC lolos, boleh dibungkus
 ```
 Sisanya ada di daftar `references/checks.md`. Lalu buat thumbnail:
